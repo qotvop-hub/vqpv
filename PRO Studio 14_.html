@@ -1,0 +1,4436 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>План квартиры PRO v14 — Mobile & Tablet Studio</title>
+<style>
+  :root {
+    --bg-main: #0f1117;
+    --bg-panel: #161a22;
+    --bg-sidebar: #131720;
+    --bg-input: #0c0f15;
+    --accent: #e8a54b;
+    --accent-bright: #f0c07a;
+    --accent-ink: #1f1406;
+    --cyan: #7ac7ff;
+    --danger: #e55b5b;
+    --success: #4cc38a;
+    --text-main: #f3eee4;
+    --text-muted: #988e7e;
+    --border: rgba(255, 255, 255, 0.1);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  input, select, textarea {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: var(--bg-main);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ==================== ШАПКА ==================== */
+  header {
+    height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    z-index: 35;
+    overflow-x: auto;
+  }
+  header::-webkit-scrollbar { display: none; }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--accent);
+    white-space: nowrap;
+    margin-right: 2px;
+  }
+
+  .ver-tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(232, 165, 75, 0.16);
+    color: var(--accent-bright);
+    border: 1px solid rgba(232, 165, 75, 0.35);
+  }
+
+  .spacer { flex: 1; min-width: 4px; }
+
+  button {
+    min-height: 40px;
+    min-width: 40px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    touch-action: manipulation;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: background 0.14s, transform 0.08s, border-color 0.14s;
+    white-space: nowrap;
+  }
+
+  button:hover { background: rgba(255, 255, 255, 0.1); }
+  button:active { transform: scale(0.96); }
+  button:disabled { opacity: 0.35; pointer-events: none; }
+
+  button.primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  button.primary:hover { background: var(--accent-bright); }
+
+  button.real-btn {
+    background: linear-gradient(135deg, rgba(232, 165, 75, 0.24), rgba(122, 199, 255, 0.24));
+    border-color: rgba(232, 165, 75, 0.6);
+    color: #fff;
+  }
+  button.real-btn.active {
+    background: linear-gradient(135deg, var(--accent), var(--cyan));
+    color: #0b1018;
+    border-color: #fff;
+    font-weight: 800;
+  }
+
+  button.render-btn {
+    background: linear-gradient(135deg, rgba(232, 165, 75, 0.28), rgba(76, 195, 138, 0.24));
+    border-color: rgba(240, 192, 122, 0.7);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  button.ai-btn {
+    background: rgba(122, 199, 255, 0.14);
+    border-color: rgba(122, 199, 255, 0.45);
+    color: #d8efff;
+  }
+
+  button.danger {
+    background: rgba(229, 91, 91, 0.18);
+    border-color: rgba(229, 91, 91, 0.45);
+    color: #ff9d9d;
+  }
+
+  button.icon-btn {
+    width: 40px;
+    padding: 0;
+    font-size: 15px;
+  }
+
+  /* ==================== РАБОЧАЯ ОБЛАСТЬ ==================== */
+  #workspace {
+    flex: 1;
+    display: flex;
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #cvWrap {
+    flex: 1;
+    position: relative;
+    background: var(--bg-main);
+    overflow: hidden;
+    touch-action: none;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  /* Верхний HUD */
+  #hudTop {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 12;
+  }
+
+  .hud-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: auto;
+  }
+
+  .hud-pill {
+    background: rgba(15, 17, 23, 0.9);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 7px 11px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+  }
+  .hud-pill:hover { border-color: rgba(232, 165, 75, 0.55); }
+  .hud-pill strong { color: var(--accent); font-size: 13px; }
+
+  .summary-badge {
+    background: rgba(232, 165, 75, 0.16);
+    color: var(--accent-bright);
+    border: 1px solid rgba(232, 165, 75, 0.4);
+    border-radius: 7px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .roof-bar {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    background: rgba(15, 17, 23, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(232, 165, 75, 0.45);
+    border-radius: 12px;
+    padding: 4px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  }
+  .roof-bar.visible { display: flex; }
+  .roof-bar button, .roof-bar select {
+    min-height: 32px;
+    height: 32px;
+    padding: 0 8px;
+    font-size: 11px;
+    border-radius: 8px;
+  }
+  .roof-bar button.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+
+  .zoom-stack {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    background: rgba(15, 17, 23, 0.88);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 4px;
+  }
+
+  .zoom-stack button {
+    min-height: 36px;
+    min-width: 36px;
+    padding: 0 6px;
+    font-size: 12px;
+    background: transparent;
+    border-color: transparent;
+  }
+
+  /* Контекстная плавающая панель над выбранным объектом */
+  #floatingBar {
+    position: absolute;
+    bottom: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+    align-items: center;
+    gap: 5px;
+    padding: 6px;
+    background: rgba(22, 26, 34, 0.96);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(232, 165, 75, 0.6);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    z-index: 24;
+    max-width: calc(100vw - 16px);
+    overflow-x: auto;
+  }
+  #floatingBar::-webkit-scrollbar { display: none; }
+  #floatingBar.visible {
+    display: flex;
+    animation: floatIn 0.15s ease-out;
+  }
+  #floatingBar button {
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 11px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  @keyframes floatIn {
+    from { opacity: 0; transform: translate(-50%, 8px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+  }
+
+  /* ==================== НИЖНИЙ DOCK ИНСТРУМЕНТОВ ==================== */
+  #dock {
+    position: absolute;
+    bottom: calc(12px + var(--safe-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px;
+    background: rgba(22, 26, 34, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+    z-index: 22;
+    max-width: calc(100vw - 14px);
+    overflow-x: auto;
+  }
+  #dock::-webkit-scrollbar { display: none; }
+
+  .dock-btn {
+    min-height: 46px;
+    min-width: 48px;
+    padding: 4px 8px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    background: transparent;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+  .dock-btn .ico { font-size: 16px; line-height: 1; }
+  .dock-btn.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+  .dock-btn.v3d.active {
+    background: var(--cyan);
+    color: #071926;
+    font-weight: 700;
+  }
+  .dock-btn.vreal.active {
+    background: linear-gradient(135deg, var(--accent), var(--cyan));
+    color: #0b1018;
+    font-weight: 800;
+  }
+
+  .dock-sep {
+    width: 1px;
+    height: 28px;
+    background: rgba(255, 255, 255, 0.12);
+    margin: 0 2px;
+    flex-shrink: 0;
+  }
+
+  /* ==================== БОКОВАЯ ПАНЕЛЬ / НИЖНЯЯ ШТОРКА ==================== */
+  #drawer {
+    background: var(--bg-sidebar);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 28;
+  }
+
+  @media (min-width: 901px) {
+    #drawer {
+      width: 375px;
+      flex-shrink: 0;
+      height: 100%;
+    }
+    .drawer-grip { display: none; }
+  }
+
+  @media (max-width: 900px) {
+    #drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 82vh;
+      border-left: none;
+      border-top: 1px solid rgba(232, 165, 75, 0.35);
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.75);
+      transform: translateY(calc(100% - 46px));
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #drawer.half { transform: translateY(38%); }
+    #drawer.full { transform: translateY(0%); }
+    #drawer.dragging { transition: none; }
+
+    #dock { bottom: calc(54px + var(--safe-bottom)); }
+    #floatingBar { bottom: calc(116px + var(--safe-bottom)); }
+  }
+
+  .drawer-grip {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: var(--bg-panel);
+    border-radius: 20px 20px 0 0;
+    cursor: grab;
+    touch-action: none;
+    flex-shrink: 0;
+  }
+
+  .grip-bar {
+    width: 38px;
+    height: 5px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  .drawer-tabs {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 2px;
+    padding: 6px 4px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .dtab {
+    min-height: 40px;
+    padding: 4px 1px;
+    font-size: 9.5px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .dtab.active {
+    background: rgba(232, 165, 75, 0.16);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .drawer-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px calc(24px + var(--safe-bottom));
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  .sec {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .sec:last-child { border-bottom: none; }
+  .sec h3 {
+    margin: 0 0 9px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .r2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .r3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+
+  label {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  input[type="text"], input[type="number"], input[type="password"], select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  input[type="text"], input[type="number"], input[type="password"], select {
+    height: 40px;
+    padding: 0 10px;
+  }
+  textarea {
+    min-height: 68px;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 1.4;
+    resize: vertical;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 30px;
+    accent-color: var(--accent);
+  }
+
+  .list-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    min-height: 42px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    margin-bottom: 5px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .list-card.sel {
+    border-color: var(--accent);
+    background: rgba(232, 165, 75, 0.12);
+  }
+
+  .furn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .furn-item {
+    min-height: 52px;
+    padding: 8px 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    background: rgba(255, 255, 255, 0.04);
+    text-align: left;
+  }
+  .furn-item strong { font-size: 12px; }
+  .furn-item span { font-size: 10px; color: var(--text-muted); }
+
+  /* Сводка замеров */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .metric-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 11px;
+    padding: 9px 10px;
+  }
+  .metric-card.highlight {
+    background: rgba(232, 165, 75, 0.11);
+    border-color: rgba(232, 165, 75, 0.38);
+  }
+  .metric-title {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+  .metric-val {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+  .metric-card.highlight .metric-val { color: var(--accent-bright); }
+  .metric-sub {
+    font-size: 10px;
+    color: var(--cyan);
+    margin-top: 2px;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    margin-bottom: 7px;
+    font-size: 12px;
+  }
+  .toggle-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .room-brk {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    font-size: 11px;
+  }
+  .room-brk-head {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    color: var(--accent-bright);
+    margin-bottom: 4px;
+  }
+  .room-brk-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px 10px;
+    color: var(--text-muted);
+  }
+  .room-brk-grid span strong { color: var(--text-main); }
+
+  .est-sum {
+    margin-top: 10px;
+    padding: 11px;
+    border-radius: 11px;
+    background: rgba(232, 165, 75, 0.12);
+    border: 1px solid rgba(232, 165, 75, 0.35);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .wall-target-banner {
+    background: rgba(122, 199, 255, 0.1);
+    border: 1px solid rgba(122, 199, 255, 0.35);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 11px;
+    color: #d8efff;
+    margin-bottom: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ==================== ТОСТЫ И МОДАЛЬНЫЕ ОКНА ==================== */
+  #toasts {
+    position: fixed;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 160;
+    pointer-events: none;
+    max-width: calc(100vw - 24px);
+  }
+
+  .toast {
+    background: rgba(22, 26, 34, 0.96);
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 11px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-left: 4px solid var(--accent);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    text-align: center;
+  }
+  .toast.ok { border-left-color: var(--success); }
+  .toast.err { border-left-color: var(--danger); }
+
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 140;
+  }
+  .modal-bg.open { display: flex; }
+
+  .modal-box {
+    background: var(--bg-panel);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    padding: 18px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  }
+  .modal-box h3 { margin: 0 0 8px; font-size: 16px; color: var(--accent); }
+  .modal-box p { margin: 0 0 12px; font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .modal-foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+
+  .render-preview-wrap {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(232, 165, 75, 0.45);
+    background: #090b10;
+    margin: 10px 0;
+  }
+  .render-preview-wrap canvas,
+  .render-preview-wrap img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 310px;
+    object-fit: cover;
+  }
+
+  .gallery-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 0 6px;
+  }
+  .gallery-thumb {
+    width: 78px;
+    height: 52px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.16);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .gallery-thumb.active {
+    border-color: var(--accent);
+  }
+
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2.5px solid rgba(255, 255, 255, 0.2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 440px) {
+    .hide-sm { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== ШАПКА ==================== -->
+<header>
+  <div class="brand">🏠 План <span class="ver-tag">PRO v14</span></div>
+
+  <button id="btnTemplates" title="Готовые шаблоны квартир и домов">📐 <span class="hide-sm">Шаблоны</span></button>
+  <button id="btnRenderStudio" class="render-btn" title="Генератор реалистичной картинки / рендера">🖼 <span class="hide-sm">Рендер</span></button>
+  <button id="btnPhotoScan" class="ai-btn" title="Распознать фото или набросок с размерами">📷 <span class="hide-sm">Фото</span></button>
+  <button id="btnQuickSummary" title="Открыть сводку площадей, откосов и плинтусов">📋 <span class="hide-sm">Сводка</span></button>
+  <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+  <input type="file" id="galInput" accept="image/*" hidden>
+
+  <div class="spacer"></div>
+
+  <button id="btnUndo" class="icon-btn" title="Отменить">↶</button>
+  <button id="btnRedo" class="icon-btn" title="Повторить">↷</button>
+  <button id="btnExport" class="primary" title="Экспорт PNG / JSON / Очистка">💾</button>
+</header>
+
+<!-- ==================== РАБОЧАЯ ОБЛАСТЬ ==================== -->
+<div id="workspace">
+  <div id="cvWrap">
+    <canvas id="cv"></canvas>
+
+    <!-- Верхний HUD -->
+    <div id="hudTop">
+      <div class="hud-group">
+        <div class="hud-pill" id="hudSummaryTrigger" title="Нажмите для подробной сводки замеров">
+          <div>Пол/Потолок: <strong id="hudArea">0.00 м²</strong></div>
+          <div class="hide-sm">Стены: <strong id="hudNetWalls" style="color:var(--cyan)">0.00 м²</strong></div>
+          <div class="hide-sm">Откосы: <strong id="hudReveals" style="color:var(--success)">0.00 м.п.</strong></div>
+          <span class="summary-badge">Сводка ▾</span>
+        </div>
+
+        <!-- Панель управления крышей дома в режиме "Реалистично" -->
+        <div class="roof-bar" id="roofBar">
+          <span style="font-size:11px;font-weight:700;color:var(--accent);padding:0 4px">🏠 Крыша:</span>
+          <select id="selRoofStyle" title="Тип крыши дома">
+            <option value="gable">Двускатная</option>
+            <option value="hip">Вальмовая</option>
+            <option value="flat">Плоская</option>
+          </select>
+          <button id="roofVisBtn" data-vis="semi" class="active">Полупрозр.</button>
+          <button id="roofShowBtn" data-vis="solid">Сплошная</button>
+          <button id="roofHideBtn" data-vis="hidden">Скрыть</button>
+        </div>
+      </div>
+
+      <div class="zoom-stack">
+        <button id="btnZoomIn" title="Приблизить">+</button>
+        <button id="btnZoomReset" title="100%">100%</button>
+        <button id="btnZoomOut" title="Отдалить">−</button>
+        <button id="btnFit" title="Вписать весь план">⛶</button>
+      </div>
+    </div>
+
+    <!-- Плавающая контекстная панель над выбранным объектом -->
+    <div id="floatingBar"></div>
+
+    <!-- Нижний док инструментов -->
+    <div id="dock">
+      <button class="dock-btn active" id="dSelect"><span class="ico">↖</span><span>Выбор</span></button>
+      <button class="dock-btn" id="dSketch"><span class="ico">✍️</span><span>Ручкой</span></button>
+      <button class="dock-btn" id="dWall"><span class="ico">🧱</span><span>Стена</span></button>
+      <button class="dock-btn" id="dMeasure"><span class="ico">📏</span><span>Рулетка</span></button>
+      <button class="dock-btn" id="dPan"><span class="ico">✋</span><span>Рука</span></button>
+      <button class="dock-btn" id="dErase"><span class="ico">🧽</span><span>Ластик</span></button>
+      <div class="dock-sep"></div>
+      <button class="dock-btn v3d" id="d3D"><span class="ico">🧊</span><span>3D Вид</span></button>
+      <button class="dock-btn vreal" id="dReal"><span class="ico">🖼</span><span>Рендер</span></button>
+    </div>
+  </div>
+
+  <!-- Боковая панель / Выдвижная нижняя шторка -->
+  <aside id="drawer">
+    <div class="drawer-grip" id="drawerGrip">
+      <span style="font-size:11px;font-weight:700;color:var(--accent)">Панель управления</span>
+      <div class="grip-bar"></div>
+      <span style="font-size:11px;color:var(--text-muted)" id="gripLabel">▲ Меню</span>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="dtab active" data-pane="pRooms">🏠<span>Комнаты</span></button>
+      <button class="dtab" data-pane="pOpen">🪟<span>Окна/Отк.</span></button>
+      <button class="dtab" data-pane="pMep">⚡<span>Сети/Балки</span></button>
+      <button class="dtab" data-pane="pFurn">🛋<span>Мебель</span></button>
+      <button class="dtab" data-pane="pPhoto">📷<span>Фото/ИИ</span></button>
+      <button class="dtab" data-pane="pEst">📋<span>Сводка</span></button>
+    </div>
+
+    <div class="drawer-scroll">
+      <!-- ВКЛАДКА 1: КОМНАТЫ, СТЕНЫ И ЛАСТИК В СТИЛЕ PHOTOSHOP -->
+      <div id="pRooms" class="pane active">
+        <div class="sec">
+          <h3>➕ Новое помещение</h3>
+          <div class="r2">
+            <div>
+              <label>Название</label>
+              <input type="text" id="rName" value="Гостиная">
+            </div>
+            <div>
+              <label>Шаблон названия</label>
+              <select id="rPreset">
+                <option value="Гостиная">Гостиная</option>
+                <option value="Спальня">Спальня</option>
+                <option value="Кухня">Кухня</option>
+                <option value="Санузел">Санузел</option>
+                <option value="Коридор">Коридор</option>
+                <option value="Детская">Детская</option>
+                <option value="Терраса">Терраса</option>
+              </select>
+            </div>
+          </div>
+          <div class="r2">
+            <div><label>Ширина (м)</label><input type="number" id="rW" value="4.0" step="0.1" min="0.5"></div>
+            <div><label>Длина (м)</label><input type="number" id="rD" value="4.5" step="0.1" min="0.5"></div>
+          </div>
+          <button class="primary" id="btnAddRoom" style="width:100%">+ Добавить помещение</button>
+        </div>
+
+        <div class="sec">
+          <h3>🧽 Ластик и кисть (как в Photoshop)</h3>
+          <div class="r2">
+            <div>
+              <label>Режим стирания</label>
+              <select id="sEraseMode">
+                <option value="piecewise" selected>По кусочкам / кистью</option>
+                <option value="elements">Только линии/сети/мебель</option>
+                <option value="room">Целая комната</option>
+              </select>
+            </div>
+            <div>
+              <label>Диаметр кисти: <strong id="brushSizeLabel">35 см</strong></label>
+              <input type="range" id="sBrushRadius" min="15" max="120" step="5" value="35">
+            </div>
+          </div>
+          <div class="r2" style="margin-bottom:0">
+            <button id="btnActivateBrushEraser" class="ai-btn">🧽 Кисть-ластик</button>
+            <button id="btnDeleteSelectedRoom" class="danger">🗑 Стереть комнату</button>
+          </div>
+        </div>
+
+        <div class="sec">
+          <h3>⚙️ Привязка краёв и долгое удержание</h3>
+          <div class="r3">
+            <div>
+              <label>Шаг сетки</label>
+              <select id="sGrid">
+                <option value="0.05">5 см</option>
+                <option value="0.1" selected>10 см</option>
+                <option value="0.25">25 см</option>
+                <option value="0.5">50 см</option>
+              </select>
+            </div>
+            <div>
+              <label>Магнит краёв</label>
+              <select id="sMagnet">
+                <option value="1" selected>Вкл</option>
+                <option value="0">Выкл</option>
+              </select>
+            </div>
+            <div>
+              <label>Ед. замеров</label>
+              <select id="sUnit">
+                <option value="m" selected>Метры (м)</option>
+                <option value="cm">Сантиметры</option>
+              </select>
+            </div>
+          </div>
+          <label>Задержка окна ручного ввода при удержании: <strong id="lpDelayVal">850 мс</strong></label>
+          <input type="range" id="sLongPressMs" min="550" max="1500" step="50" value="850">
+        </div>
+
+        <div class="sec">
+          <h3>📋 Помещения (<span id="cRooms">0</span>)</h3>
+          <div id="listRooms"></div>
+        </div>
+
+        <div class="sec">
+          <h3>🧱 Свободные стены (<span id="cWalls">0</span>)</h3>
+          <div id="listWalls"></div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА 2: ДВЕРИ, ОКНА, ОТКОСЫ И ПОДОКОННИКИ -->
+      <div id="pOpen" class="pane">
+        <div class="sec">
+          <h3>🪟 Откосы и подоконники (настройки расчёта)</h3>
+          <div class="r3">
+            <div>
+              <label>Глубина откосов (см)</label>
+              <input type="number" id="revealDepthCm" value="25" step="1" min="5" max="80">
+            </div>
+            <div>
+              <label>Выступ подоконника (см)</label>
+              <input type="number" id="sillExtendCm" value="10" step="1" min="0" max="40">
+            </div>
+            <div>
+              <label>Глубина подоконн. (см)</label>
+              <input type="number" id="sillDepthCm" value="30" step="1" min="10" max="70">
+            </div>
+          </div>
+          <div style="font-size:10.5px;color:var(--text-muted);line-height:1.4">
+            Откосы окна = 2 × высота + ширина проёма; подоконник = ширина окна + выступ (по умолчанию +10 см).
+          </div>
+        </div>
+
+        <div class="sec">
+          <h3>🚪 Добавить дверь или окно</h3>
+          <div class="r2">
+            <div>
+              <label>Тип проёма</label>
+              <select id="oKind">
+                <option value="door">🚪 Дверь</option>
+                <option value="window">🪟 Окно</option>
+              </select>
+            </div>
+            <div>
+              <label>Комната</label>
+              <select id="oRoom"></select>
+            </div>
+          </div>
+          <div class="r2">
+            <div>
+              <label>Стена</label>
+              <select id="oSide">
+                <option value="top">Верхняя</option>
+                <option value="right">Правая</option>
+                <option value="bottom">Нижняя</option>
+                <option value="left">Левая</option>
+              </select>
+            </div>
+            <div>
+              <label>Ширина (м)</label>
+              <input type="number" id="oW" value="0.9" step="0.05" min="0.35">
+            </div>
+          </div>
+          <div class="r2">
+            <div>
+              <label>Отступ от края (м)</label>
+              <input type="number" id="oPos" value="0.5" step="0.05" min="0">
+            </div>
+            <div>
+              <label>Модель / вид</label>
+              <select id="oStyle">
+                <option value="swing">Распашная / Двуств.</option>
+                <option value="sliding">Раздвижная / Купе</option>
+                <option value="double">Двойная / Балкон</option>
+                <option value="arch">Арка / Панорама</option>
+              </select>
+            </div>
+          </div>
+          <div id="doorSwingRow">
+            <label>Направление открывания двери</label>
+            <select id="oSwing">
+              <option value="in-left">Внутрь — влево</option>
+              <option value="in-right">Внутрь — вправо</option>
+              <option value="out-left">Наружу — влево</option>
+              <option value="out-right">Наружу — вправо</option>
+            </select>
+          </div>
+          <div id="winOptsRow" style="display:none;margin-top:8px">
+            <div class="r3">
+              <div><label>Подоконник (м)</label><input type="number" id="oSill" value="0.9" step="0.05" min="0"></div>
+              <div><label>Высота окна (м)</label><input type="number" id="oWinH" value="1.4" step="0.05" min="0.4"></div>
+              <div><label>Глубина отк. (см)</label><input type="number" id="oRevDepth" value="" placeholder="общ." step="1" min="5" max="80"></div>
+            </div>
+          </div>
+          <button class="primary" id="btnAddOpening" style="width:100%;margin-top:8px">+ Вставить проём</button>
+        </div>
+
+        <div class="sec">
+          <h3>📋 Проёмы (<span id="cOpen">0</span>)</h3>
+          <div id="listOpen"></div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА 3: ЭЛЕКТРИКА, САНТЕХНИКА ПО СТЕНЕ И БАЛКИ -->
+      <div id="pMep" class="pane">
+        <div class="sec">
+          <h3>🎯 Выбранная стена для разводки</h3>
+          <div class="wall-target-banner">
+            <span id="activeWallBanner">Выберите стену на плане или в списке ниже</span>
+            <button id="btnPickWallPrompt" style="min-height:30px;padding:0 8px;font-size:10px">Выбрать</button>
+          </div>
+          <label>Целевая стена</label>
+          <select id="mepTargetWall" style="margin-bottom:8px"></select>
+        </div>
+
+        <div class="sec">
+          <h3>⚡ Провода, трубы и точки на выбранной стене</h3>
+          <div class="r2">
+            <div>
+              <label>Тип линии / точки</label>
+              <select id="mepType">
+                <option value="wire-power">⚡ Кабель розеток (2.5²)</option>
+                <option value="wire-light">💡 Кабель света (1.5²)</option>
+                <option value="pipe-cold">💧 Труба ХВС (холодная)</option>
+                <option value="pipe-hot">🔥 Труба ГВС (горячая)</option>
+                <option value="pipe-sewer">🚿 Труба канализации</option>
+                <option value="pipe-heat">♨️ Труба отопления</option>
+                <option value="pt-socket">🔌 Розетка на стене</option>
+                <option value="pt-switch">🎛 Выключатель на стене</option>
+                <option value="pt-sconce">🏮 Настенное бра</option>
+                <option value="pt-lamp">💡 Потолочный светильник/люстра</option>
+              </select>
+            </div>
+            <div>
+              <label>Высота / отступ (м)</label>
+              <input type="number" id="mepHeight" value="0.30" step="0.05" min="0" max="3.5">
+            </div>
+          </div>
+          <div class="r2">
+            <div>
+              <label>Отступ вдоль стены (м)</label>
+              <input type="number" id="mepStart" value="0.20" step="0.05" min="0">
+            </div>
+            <div>
+              <label>Длина трассы (м)</label>
+              <input type="number" id="mepLen" value="1.50" step="0.05" min="0.1">
+            </div>
+          </div>
+          <button class="primary" id="btnAddMepToWall" style="width:100%">+ Нанести на выбранную стену</button>
+        </div>
+
+        <div class="sec">
+          <h3>🪵 Потолочные и настенные балки</h3>
+          <div class="r2">
+            <div>
+              <label>Размещение балок</label>
+              <select id="beamScope">
+                <option value="ceiling">Потолочные балки</option>
+                <option value="wall">Настенные декоративные балки</option>
+              </select>
+            </div>
+            <div>
+              <label>Материал</label>
+              <select id="beamMat">
+                <option value="wood">Дерево (дуб)</option>
+                <option value="metal">Металл / лофт</option>
+                <option value="concrete">Бетон</option>
+              </select>
+            </div>
+          </div>
+          <div class="r3">
+            <div><label>Шаг (м)</label><input type="number" id="beamStep" value="0.80" step="0.1" min="0.3" max="3.0"></div>
+            <div><label>Ширина (см)</label><input type="number" id="beamW" value="12" step="1" min="4" max="40"></div>
+            <div><label>Высота (см)</label><input type="number" id="beamH" value="18" step="1" min="4" max="45"></div>
+          </div>
+          <button class="ai-btn" id="btnAddBeams" style="width:100%">+ Добавить балки в выбранную комнату</button>
+        </div>
+
+        <div class="sec">
+          <h3>📋 Линии сетей, точки и балки (<span id="cMep">0</span>)</h3>
+          <div id="listMep"></div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА 4: МЕБЕЛЬ И САНТЕХНИКА -->
+      <div id="pFurn" class="pane">
+        <div class="sec">
+          <h3>🛋 Нажмите, чтобы поставить на план</h3>
+          <div class="furn-grid" id="furnGrid"></div>
+        </div>
+        <div class="sec">
+          <h3>📋 Расставленная мебель (<span id="cFurn">0</span>)</h3>
+          <div id="listFurn"></div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА 5: ФОТО / РУКОПИСНЫЙ НАБРОСОК И ИИ -->
+      <div id="pPhoto" class="pane">
+        <div class="sec">
+          <h3>📷 Загрузка фото или рисунка ручкой</h3>
+          <p style="font-size:11px;color:var(--text-muted);margin:0 0 10px;line-height:1.45">
+            Сфотографируйте план, нарисованный ручкой или карандашом с замерами вдоль стен, либо загрузите картинку.
+          </p>
+          <div class="r2">
+            <button class="ai-btn" id="btnCam">📸 Камера</button>
+            <button class="ai-btn" id="btnGal">🖼 Файл фото</button>
+          </div>
+        </div>
+
+        <div class="sec">
+          <h3>🔑 Опциональный ключ Gemini API (ИИ-рендер и распознавание)</h3>
+          <label>API-ключ (хранится только в браузере)</label>
+          <input type="password" id="geminiKeyInput" placeholder="AIza... (опционально)">
+          <button id="btnSaveKey" style="width:100%;margin-top:6px">Сохранить ключ ИИ</button>
+        </div>
+
+        <div class="sec" id="bgLayerBox" style="display:none">
+          <h3>🖼 Подложка фото</h3>
+          <label>Прозрачность: <strong id="bgOpVal">40%</strong></label>
+          <input type="range" id="bgOpRange" min="0" max="100" value="40">
+          <div class="r2" style="margin-top:6px">
+            <button id="btnCalib">📏 Калибровка</button>
+            <button class="danger" id="btnRmBg">🗑 Убрать</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА 6: СВОДКА ЗАМЕРОВ, ОТКОСОВ, ПОДОКОННИКОВ И ПЛИНТУСОВ -->
+      <div id="pEst" class="pane">
+        <div class="sec">
+          <h3>📋 Сводка площадей, откосов и плинтусов</h3>
+          <div class="r2">
+            <div>
+              <label>Высота стен / потолка H (м)</label>
+              <input type="number" id="wallHInput" value="2.70" step="0.05" min="1.8" max="6.0">
+            </div>
+            <div>
+              <label>Высота плинтуса (см)</label>
+              <input type="number" id="skirtingHInput" value="8" step="1" min="2" max="30">
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <span>Вычитать окна из площади стен</span>
+            <input type="checkbox" id="chkSubWindows" checked>
+          </div>
+          <div class="toggle-row">
+            <span>Вычитать двери из площади стен</span>
+            <input type="checkbox" id="chkSubDoors" checked>
+          </div>
+          <div class="toggle-row">
+            <span>Вычитать двери из напольного плинтуса</span>
+            <input type="checkbox" id="chkSubDoorSkirt" checked>
+          </div>
+
+          <div class="summary-grid">
+            <div class="metric-card highlight">
+              <div class="metric-title">Площадь пола</div>
+              <div class="metric-val" id="sFloorArea">0.00 м²</div>
+              <div class="metric-sub" id="sFloorSub">по помещениям</div>
+            </div>
+            <div class="metric-card highlight">
+              <div class="metric-title">Площадь потолка</div>
+              <div class="metric-val" id="sCeilingArea">0.00 м²</div>
+              <div class="metric-sub" id="sCeilingSub">высота H = 2.70 м</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Площадь стен (итого)</div>
+              <div class="metric-val" id="sWallNetArea">0.00 м²</div>
+              <div class="metric-sub" id="sWallGrossSub">грязная: 0.00 м²</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Вычет окон и дверей</div>
+              <div class="metric-val" id="sDeductedArea" style="color:var(--cyan)">0.00 м²</div>
+              <div class="metric-sub" id="sWinOnlySub">окна: 0.00 м²</div>
+            </div>
+            <div class="metric-card highlight">
+              <div class="metric-title">Откосы окон (2×В+Ш)</div>
+              <div class="metric-val" id="sRevealLinear">0.00 м.п.</div>
+              <div class="metric-sub" id="sRevealAreaSub">площадь: 0.00 м² · гл. 25 см</div>
+            </div>
+            <div class="metric-card highlight">
+              <div class="metric-title">Подоконники (Ш +10 см)</div>
+              <div class="metric-val" id="sSillLinear">0.00 м.п.</div>
+              <div class="metric-sub" id="sSillAreaSub">площадь: 0.00 м²</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Напольный плинтус</div>
+              <div class="metric-val" id="sFloorSkirting">0.00 м.п.</div>
+              <div class="metric-sub" id="sFloorSkirtArea">лента: 0.00 м²</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-title">Потолочный плинтус</div>
+              <div class="metric-val" id="sCeilingSkirting">0.00 м.п.</div>
+              <div class="metric-sub" id="sCeilingSkirtSub">галтель по периметру</div>
+            </div>
+          </div>
+
+          <div class="r2" style="margin-bottom:4px">
+            <button class="ai-btn" id="btnCopySummary">📋 Копировать сводку</button>
+            <button id="btnSummaryModal">🔍 Подробно</button>
+          </div>
+        </div>
+
+        <div class="sec">
+          <h3>🏠 По помещениям</h3>
+          <div id="roomBreakdownList"></div>
+        </div>
+
+        <div class="sec">
+          <h3>💰 Ориентировочная смета</h3>
+          <div class="r2">
+            <div><label>Пол / потолок (₽ / м²)</label><input type="number" id="pFloor" value="2400" step="100"></div>
+            <div><label>Стены (₽ / м²)</label><input type="number" id="pWall" value="1100" step="100"></div>
+          </div>
+          <div class="est-sum">
+            <span style="font-size:12px;font-weight:700">Итого материалы:</span>
+            <strong id="eCost" style="font-size:15px;color:var(--accent)">0 ₽</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- Тосты -->
+<div id="toasts"></div>
+
+<!-- Модальное окно -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal-box">
+    <h3 id="mTitle">Заголовок</h3>
+    <p id="mDesc">Описание</p>
+    <div id="mContent"></div>
+    <div id="mBusy" style="display:none;align-items:center;gap:10px;padding:10px 0;color:var(--cyan);font-size:13px;font-weight:600">
+      <div class="spinner"></div>
+      <span id="mBusyTxt">Обработка...</span>
+    </div>
+    <div class="modal-foot" id="mFoot">
+      <button id="mClose">Отмена</button>
+      <button id="mConfirm" class="primary">Применить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  /* ===================== КОНСТАНТЫ И КАТАЛОГИ ===================== */
+  const BASE_PPM = 60;
+  const COLORS = ['#242e40', '#23352f', '#362927', '#22313c', '#302637', '#2b3725'];
+  const SAVE_KEY = 'plan_pro_v14_studio_save';
+  const API_KEY_STORAGE = 'plan_pro_v14_gemini_key';
+
+  const MEP_META = {
+    'wire-power': { label: '⚡ Кабель розеток', color: '#ffd166', kind: 'line' },
+    'wire-light': { label: '💡 Кабель света', color: '#ffe66d', kind: 'line' },
+    'pipe-cold': { label: '💧 Труба ХВС', color: '#4ea8de', kind: 'line' },
+    'pipe-hot': { label: '🔥 Труба ГВС', color: '#ef476f', kind: 'line' },
+    'pipe-sewer': { label: '🚿 Канализация', color: '#90be6d', kind: 'line' },
+    'pipe-heat': { label: '♨️ Отопление', color: '#f8961e', kind: 'line' },
+    'pt-socket': { label: '🔌 Розетка', color: '#7ac7ff', kind: 'point' },
+    'pt-switch': { label: '🎛 Выключатель', color: '#f0c07a', kind: 'point' },
+    'pt-sconce': { label: '🏮 Бра', color: '#ffbe0b', kind: 'point' },
+    'pt-lamp': { label: '💡 Люстра / свет', color: '#fff3b0', kind: 'point' }
+  };
+
+  const FURNITURE = [
+    { type: 'sofa', label: '🛋 Диван', w: 2.2, d: 0.95, h: 0.78, color: '#504066' },
+    { type: 'bed2', label: '🛏 Кровать 2-сп', w: 1.6, d: 2.0, h: 0.55, color: '#3b4d73' },
+    { type: 'bed1', label: '🛏 Кровать 1-сп', w: 0.9, d: 2.0, h: 0.55, color: '#3b4d73' },
+    { type: 'kitchen', label: '🍳 Кухня', w: 2.4, d: 0.6, h: 0.86, color: '#38574d' },
+    { type: 'table', label: '🍽 Стол', w: 1.4, d: 0.85, h: 0.75, color: '#634d38' },
+    { type: 'wardrobe', label: '🚪 Шкаф', w: 1.8, d: 0.6, h: 2.15, color: '#54483d' },
+    { type: 'bath', label: '🛁 Ванна', w: 1.7, d: 0.75, h: 0.58, color: '#2b586e' },
+    { type: 'shower', label: '🚿 Душ', w: 0.9, d: 0.9, h: 2.05, color: '#2b586e' },
+    { type: 'wc', label: '🚽 Унитаз', w: 0.42, d: 0.65, h: 0.44, color: '#3a647a' },
+    { type: 'sink', label: '🚰 Раковина', w: 0.6, d: 0.48, h: 0.82, color: '#3a647a' },
+    { type: 'washer', label: '🧺 Стиральная', w: 0.6, d: 0.6, h: 0.85, color: '#47515e' }
+  ];
+
+  const TEMPLATES = [
+    {
+      name: '🏡 Дом с крышей (6×7 м)',
+      desc: 'Загородный дом с гостиной, спальней, кухней, санузлом и двускатной крышей',
+      roofStyle: 'gable',
+      rooms: [
+        { name: 'Гостиная', x: 0, y: 0, w: 3.6, d: 4.2, floor: 'parquet' },
+        { name: 'Спальня', x: 3.6, y: 0, w: 2.4, d: 3.2, floor: 'laminate' },
+        { name: 'Санузел', x: 3.6, y: 3.2, w: 2.4, d: 2.0, floor: 'tile' },
+        { name: 'Кухня-прихожая', x: 0, y: 4.2, w: 6.0, d: 2.8, floor: 'tile' }
+      ],
+      elems: [
+        { type: 'window', roomIdx: 0, side: 'top', pos: 1.0, w: 1.6, style: 'double', sill: 0.9, winH: 1.4 },
+        { type: 'window', roomIdx: 1, side: 'top', pos: 0.6, w: 1.2, style: 'swing', sill: 0.9, winH: 1.4 },
+        { type: 'door', roomIdx: 0, side: 'bottom', pos: 1.4, w: 0.9, style: 'swing', swing: 'in-left' },
+        { type: 'door', roomIdx: 1, side: 'bottom', pos: 0.7, w: 0.8, style: 'swing', swing: 'in-left' },
+        { type: 'door', roomIdx: 2, side: 'bottom', pos: 0.8, w: 0.8, style: 'swing', swing: 'out-right' },
+        { type: 'door', roomIdx: 3, side: 'bottom', pos: 2.5, w: 1.0, style: 'swing', swing: 'in-right' }
+      ]
+    },
+    {
+      name: '🏢 Студия (28 м²)',
+      desc: 'Современная студия с панорамным окном, санузлом и прихожей',
+      roofStyle: 'flat',
+      rooms: [
+        { name: 'Студия / Кухня', x: 0, y: 0, w: 4.2, d: 5.0, floor: 'laminate' },
+        { name: 'Прихожая', x: 0, y: 5.0, w: 2.4, d: 1.6, floor: 'tile' },
+        { name: 'Санузел', x: 2.4, y: 5.0, w: 1.8, d: 1.6, floor: 'tile' }
+      ],
+      elems: [
+        { type: 'window', roomIdx: 0, side: 'top', pos: 0.9, w: 2.4, style: 'arch', sill: 0.4, winH: 1.9 },
+        { type: 'door', roomIdx: 1, side: 'bottom', pos: 0.7, w: 0.9, style: 'swing', swing: 'in-left' },
+        { type: 'door', roomIdx: 2, side: 'left', pos: 0.4, w: 0.8, style: 'sliding', swing: 'in-left' }
+      ]
+    },
+    {
+      name: '🏠 1-комнатная (42 м²)',
+      desc: 'Классическая планировка с отдельной кухней, комнатой и коридором',
+      roofStyle: 'hip',
+      rooms: [
+        { name: 'Комната', x: 0, y: 0, w: 3.6, d: 5.0, floor: 'parquet' },
+        { name: 'Кухня', x: 3.6, y: 0, w: 3.0, d: 3.8, floor: 'tile' },
+        { name: 'Коридор', x: 0, y: 5.0, w: 4.4, d: 1.6, floor: 'laminate' },
+        { name: 'Санузел', x: 4.4, y: 3.8, w: 2.2, d: 2.8, floor: 'tile' }
+      ],
+      elems: [
+        { type: 'window', roomIdx: 0, side: 'top', pos: 0.9, w: 1.8, style: 'double', sill: 0.9, winH: 1.4 },
+        { type: 'window', roomIdx: 1, side: 'top', pos: 0.8, w: 1.4, style: 'swing', sill: 0.9, winH: 1.4 },
+        { type: 'door', roomIdx: 0, side: 'bottom', pos: 2.1, w: 0.9, style: 'swing', swing: 'in-right' },
+        { type: 'door', roomIdx: 1, side: 'bottom', pos: 0.4, w: 0.8, style: 'swing', swing: 'in-left' },
+        { type: 'door', roomIdx: 3, side: 'left', pos: 1.6, w: 0.8, style: 'swing', swing: 'out-left' }
+      ]
+    }
+  ];
+
+  /* ===================== СОСТОЯНИЕ ПРИЛОЖЕНИЯ ===================== */
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const cvWrap = document.getElementById('cvWrap');
+
+  let rooms = [];
+  let elems = [];
+  let walls = [];
+  let furns = [];
+  let mepItems = []; // провода, трубы, точки электрики, потолочные/настенные балки
+
+  let uid = 1;
+  let cIdx = 0;
+
+  let tool = 'select';
+  let viewMode = '2d';
+  let roofVis = 'semi';
+  let roofStyle = 'gable';
+
+  let gridStep = 0.1;
+  let magnetOn = true;
+  let unitMode = 'm';
+  let longPressMs = 850;
+  let eraseMode = 'piecewise';
+  let brushRadiusCm = 35;
+
+  let cam2D = { x: 50, y: 80, zoom: 1.0 };
+  let cam3D = { yaw: -0.68, pitch: 0.72, zoom: 1.0, panX: 0, panY: 0 };
+
+  let selected = null;
+  let drag = null;
+  let panRef = null;
+  let sketchPts = [];
+  let wallPts = [];
+  let measurePts = [];
+  let snapGuides = [];
+  let activeSnapLock = null;
+  let erasing = false;
+  let brushStrokePts = [];
+
+  // Долгое удержание с круговым индикатором прогресса (чтобы перетаскивание стены не открывало меню случайно)
+  let longPressTimer = null;
+  let longPressRaf = null;
+  let longPressProgress = 0;
+  let longPressPos = null;
+  let pointerDownScreen = { x: 0, y: 0 };
+
+  let mouseScr = { x: 0, y: 0 };
+  let mouseWld = { x: 0, y: 0 };
+
+  let activeTouches = new Map();
+  let lastPinchDist = null;
+  let lastPinchCenter = null;
+
+  let bgPhoto = null;
+  let renderGallery = [];
+  let undoStack = [];
+  let redoStack = [];
+
+  /* ===================== УТИЛИТЫ И ФОРМАТИРОВАНИЕ ===================== */
+  function vib(ms = 10) {
+    if (navigator.vibrate) {
+      try { navigator.vibrate(ms); } catch (e) {}
+    }
+  }
+
+  function fmtLen(meters) {
+    if (unitMode === 'cm') return `${Math.round(meters * 100)} см`;
+    return `${meters.toFixed(2)} м`;
+  }
+
+  function toast(msg, kind = 'info') {
+    const box = document.getElementById('toasts');
+    const div = document.createElement('div');
+    div.className = `toast ${kind}`;
+    div.textContent = msg;
+    box.appendChild(div);
+    setTimeout(() => {
+      div.style.opacity = '0';
+      div.style.transition = 'opacity 0.25s';
+      setTimeout(() => div.remove(), 260);
+    }, 2900);
+  }
+
+  function openModal({ title, desc, html = '', busy = false, busyText = '', okLabel = 'Применить', onOk = null, hideConfirm = false }) {
+    const bg = document.getElementById('modalBg');
+    document.getElementById('mTitle').textContent = title;
+    document.getElementById('mDesc').textContent = desc;
+    document.getElementById('mContent').innerHTML = html;
+
+    const busyEl = document.getElementById('mBusy');
+    const footEl = document.getElementById('mFoot');
+    const confirmBtn = document.getElementById('mConfirm');
+    busyEl.style.display = busy ? 'flex' : 'none';
+    if (busyText) document.getElementById('mBusyTxt').textContent = busyText;
+    footEl.style.display = busy ? 'none' : 'flex';
+    confirmBtn.style.display = hideConfirm ? 'none' : 'inline-flex';
+    confirmBtn.textContent = okLabel;
+
+    bg.classList.add('open');
+    const close = () => bg.classList.remove('open');
+    document.getElementById('mClose').onclick = close;
+    confirmBtn.onclick = () => {
+      if (onOk) onOk();
+      close();
+    };
+  }
+
+  function closeModal() {
+    document.getElementById('modalBg').classList.remove('open');
+  }
+
+  /* ===================== ШТОРКА И ВКЛАДКИ ===================== */
+  const drawer = document.getElementById('drawer');
+  const drawerGrip = document.getElementById('drawerGrip');
+  const gripLabel = document.getElementById('gripLabel');
+  let drawerState = 'collapsed';
+
+  function setDrawerState(st) {
+    drawerState = st;
+    drawer.classList.remove('half', 'full');
+    if (st === 'half') {
+      drawer.classList.add('half');
+      gripLabel.textContent = '▲ Полный';
+    } else if (st === 'full') {
+      drawer.classList.add('full');
+      gripLabel.textContent = '▼ Свернуть';
+    } else {
+      gripLabel.textContent = '▲ Меню';
+    }
+  }
+
+  function openPaneTab(paneId, expandMobile = true) {
+    document.querySelectorAll('.dtab').forEach(b => b.classList.toggle('active', b.dataset.pane === paneId));
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === paneId));
+    if (expandMobile && window.innerWidth <= 900 && drawerState === 'collapsed') {
+      setDrawerState('half');
+    }
+    if (paneId === 'pEst') updateSummary();
+    if (paneId === 'pMep') syncMepWallSelect();
+  }
+
+  document.getElementById('hudSummaryTrigger').onclick = () => {
+    openPaneTab('pEst', true);
+    if (window.innerWidth <= 900) setDrawerState('full');
+  };
+  document.getElementById('btnQuickSummary').onclick = () => {
+    openPaneTab('pEst', true);
+    if (window.innerWidth <= 900) setDrawerState('full');
+  };
+
+  drawerGrip.addEventListener('click', () => {
+    if (drawerState === 'collapsed') setDrawerState('half');
+    else if (drawerState === 'half') setDrawerState('full');
+    else setDrawerState('collapsed');
+  });
+
+  let gripY0 = 0;
+  drawerGrip.addEventListener('touchstart', (e) => {
+    gripY0 = e.touches[0].clientY;
+    drawer.classList.add('dragging');
+  }, { passive: true });
+
+  drawerGrip.addEventListener('touchend', (e) => {
+    drawer.classList.remove('dragging');
+    const dy = e.changedTouches[0].clientY - gripY0;
+    if (dy < -36) setDrawerState(drawerState === 'collapsed' ? 'half' : 'full');
+    else if (dy > 36) setDrawerState(drawerState === 'full' ? 'half' : 'collapsed');
+  });
+
+  document.querySelectorAll('.dtab').forEach(btn => {
+    btn.onclick = () => openPaneTab(btn.dataset.pane, true);
+  });
+
+  /* ===================== КООРДИНАТЫ, МАГНИТ КРАЁВ И ГЕОМЕТРИЯ ===================== */
+  const ppm = () => BASE_PPM * cam2D.zoom;
+  const w2s = (wx, wy) => ({ x: wx * ppm() + cam2D.x, y: wy * ppm() + cam2D.y });
+  const s2w = (sx, sy) => ({ x: (sx - cam2D.x) / ppm(), y: (sy - cam2D.y) / ppm() });
+  const snap = (v, step = gridStep) => Math.round(v / step) * step;
+  const r2 = (v) => Math.round(v * 100) / 100;
+
+  function inRect(p, x, y, w, d) {
+    return p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + d;
+  }
+
+  function ptSegDist(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
+    if (l2 === 0) return Math.hypot(px - x1, py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function projectOnSeg(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
+    if (l2 === 0) return { x: x1, y: y1, t: 0 };
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / l2));
+    return { x: x1 + t * dx, y: y1 + t * dy, t };
+  }
+
+  function collectAllEndpointsAndEdges() {
+    const pts = [];
+    const edges = [];
+
+    rooms.forEach(r => {
+      [
+        { x: r.x, y: r.y, label: `Угол ${r.name}` },
+        { x: r.x + r.w, y: r.y, label: `Угол ${r.name}` },
+        { x: r.x, y: r.y + r.d, label: `Угол ${r.name}` },
+        { x: r.x + r.w, y: r.y + r.d, label: `Угол ${r.name}` }
+      ].forEach(c => pts.push(c));
+
+      getRoomSides(r).forEach(s => {
+        edges.push({ x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, label: `Стена ${r.name}` });
+        pts.push({ x: (s.x1 + s.x2) / 2, y: (s.y1 + s.y2) / 2, label: `Середина стены` });
+      });
+    });
+
+    walls.forEach(w => {
+      pts.push({ x: w.x1, y: w.y1, label: 'Край стены' });
+      pts.push({ x: w.x2, y: w.y2, label: 'Край стены' });
+      pts.push({ x: (w.x1 + w.x2) / 2, y: (w.y1 + w.y2) / 2, label: 'Середина стены' });
+      edges.push({ x1: w.x1, y1: w.y1, x2: w.x2, y2: w.y2, label: 'Линия стены' });
+    });
+
+    return { pts, edges };
+  }
+
+  function snapWallPoint(rawPt, prevPt = null) {
+    activeSnapLock = null;
+    snapGuides = [];
+
+    if (!magnetOn) {
+      let pt = { x: snap(rawPt.x, gridStep), y: snap(rawPt.y, gridStep) };
+      if (prevPt) {
+        const dx = pt.x - prevPt.x, dy = pt.y - prevPt.y;
+        if (Math.abs(dy) < Math.abs(dx) * 0.22) pt.y = prevPt.y;
+        else if (Math.abs(dx) < Math.abs(dy) * 0.22) pt.x = prevPt.x;
+      }
+      return pt;
+    }
+
+    const snapTol = Math.max(0.24, 18 / ppm());
+    const { pts, edges } = collectAllEndpointsAndEdges();
+    if (prevPt) pts.push({ x: prevPt.x, y: prevPt.y, label: 'Начало стены' });
+
+    let bestPt = null, bestDist = snapTol;
+    for (const p of pts) {
+      const d = Math.hypot(rawPt.x - p.x, rawPt.y - p.y);
+      if (d <= bestDist) {
+        bestDist = d;
+        bestPt = { x: r2(p.x), y: r2(p.y), label: p.label };
+      }
+    }
+
+    if (bestPt) {
+      if (!activeSnapLock || activeSnapLock.x !== bestPt.x || activeSnapLock.y !== bestPt.y) vib(8);
+      activeSnapLock = bestPt;
+      snapGuides = [{ type: 'v', val: bestPt.x }, { type: 'h', val: bestPt.y }];
+      return { x: bestPt.x, y: bestPt.y };
+    }
+
+    let bestEdgePt = null, bestEdgeDist = snapTol * 0.85;
+    for (const ed of edges) {
+      const pr = projectOnSeg(rawPt.x, rawPt.y, ed.x1, ed.y1, ed.x2, ed.y2);
+      const d = Math.hypot(rawPt.x - pr.x, rawPt.y - pr.y);
+      if (d <= bestEdgeDist) {
+        bestEdgeDist = d;
+        bestEdgePt = { x: r2(pr.x), y: r2(pr.y), label: ed.label };
+      }
+    }
+
+    if (bestEdgePt) {
+      activeSnapLock = bestEdgePt;
+      return { x: bestEdgePt.x, y: bestEdgePt.y };
+    }
+
+    let gx = snap(rawPt.x, gridStep), gy = snap(rawPt.y, gridStep);
+    if (prevPt) {
+      const dx = gx - prevPt.x, dy = gy - prevPt.y;
+      const deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+      for (const oa of [0, 90, -90, 180, -180]) {
+        if (Math.abs(deg - oa) < 7.5) {
+          if (Math.abs(oa) === 0 || Math.abs(oa) === 180) gy = prevPt.y;
+          else gx = prevPt.x;
+          break;
+        }
+      }
+    }
+    return { x: r2(gx), y: r2(gy) };
+  }
+
+  function getRoomSides(r) {
+    return [
+      { side: 'top', x1: r.x, y1: r.y, x2: r.x + r.w, y2: r.y, len: r.w, horiz: true },
+      { side: 'bottom', x1: r.x, y1: r.y + r.d, x2: r.x + r.w, y2: r.y + r.d, len: r.w, horiz: true },
+      { side: 'left', x1: r.x, y1: r.y, x2: r.x, y2: r.y + r.d, len: r.d, horiz: false },
+      { side: 'right', x1: r.x + r.w, y1: r.y, x2: r.x + r.w, y2: r.y + r.d, len: r.d, horiz: false }
+    ];
+  }
+
+  function getElemSeg(el) {
+    const r = rooms.find(x => x.id === el.roomId);
+    if (!r) return null;
+    if (el.side === 'top') return { x1: r.x + el.pos, y1: r.y, x2: r.x + el.pos + el.w, y2: r.y, room: r };
+    if (el.side === 'bottom') return { x1: r.x + el.pos, y1: r.y + r.d, x2: r.x + el.pos + el.w, y2: r.y + r.d, room: r };
+    if (el.side === 'left') return { x1: r.x, y1: r.y + el.pos, x2: r.x, y2: r.y + el.pos + el.w, room: r };
+    if (el.side === 'right') return { x1: r.x + r.w, y1: r.y + el.pos, x2: r.x + r.w, y2: r.y + el.pos + el.w, room: r };
+    return null;
+  }
+
+  function getAllSelectableWalls() {
+    const list = [];
+    rooms.forEach(r => {
+      const names = { top: 'Верхняя', bottom: 'Нижняя', left: 'Левая', right: 'Правая' };
+      getRoomSides(r).forEach(s => {
+        list.push({
+          key: `rw:${r.id}:${s.side}`,
+          label: `${r.name} — ${names[s.side]} (${fmtLen(s.len)})`,
+          x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, len: s.len
+        });
+      });
+    });
+    walls.forEach((w, idx) => {
+      const len = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
+      list.push({
+        key: `fw:${w.id}`,
+        label: `Свободная стена #${idx + 1} (${fmtLen(len)})`,
+        x1: w.x1, y1: w.y1, x2: w.x2, y2: w.y2, len
+      });
+    });
+    return list;
+  }
+
+  /* ===================== РАСЧЁТ СВОДКИ: ПОЛ, ПОТОЛОК, СТЕНЫ, ОКНА, ОТКОСЫ, ПОДОКОННИКИ, ПЛИНТУСЫ ===================== */
+  function computeSummaryMetrics() {
+    const wallH = Math.max(0.5, parseFloat(document.getElementById('wallHInput')?.value) || 2.7);
+    const skirtH = Math.max(0.01, (parseFloat(document.getElementById('skirtingHInput')?.value) || 8) / 100);
+    const defaultRevealDepth = Math.max(0.02, (parseFloat(document.getElementById('revealDepthCm')?.value) || 25) / 100);
+    const sillExtend = Math.max(0, (parseFloat(document.getElementById('sillExtendCm')?.value) || 10) / 100);
+    const sillDepth = Math.max(0.05, (parseFloat(document.getElementById('sillDepthCm')?.value) || 30) / 100);
+
+    const subWindows = document.getElementById('chkSubWindows')?.checked !== false;
+    const subDoors = document.getElementById('chkSubDoors')?.checked !== false;
+    const subDoorSkirt = document.getElementById('chkSubDoorSkirt')?.checked !== false;
+
+    let totalFloor = 0;
+    let totalCeiling = 0;
+    let totalGrossWalls = 0;
+    let totalWinArea = 0;
+    let totalDoorArea = 0;
+    let totalDoorWidth = 0;
+    let totalFloorSkirtLen = 0;
+    let totalCeilingSkirtLen = 0;
+
+    // Откосы: 3 стороны проёма (две высоты окна + ширина окна), глубина и площадь
+    let totalRevealLinear = 0;
+    let totalRevealArea = 0;
+
+    // Подоконники: ширина окна + выступ (по умолчанию +0.10 м / +10 см)
+    let totalSillLinear = 0;
+    let totalSillArea = 0;
+
+    const perRoom = rooms.map(r => {
+      const floorArea = r.w * r.d;
+      const ceilingArea = r.w * r.d;
+      const perim = 2 * (r.w + r.d);
+      const grossWalls = perim * wallH;
+
+      const roomElems = elems.filter(el => el.roomId === r.id);
+      let winArea = 0;
+      let doorArea = 0;
+      let doorWidth = 0;
+      let roomRevealLen = 0;
+      let roomRevealArea = 0;
+      let roomSillLen = 0;
+      let roomSillArea = 0;
+
+      roomElems.forEach(el => {
+        if (el.type === 'window') {
+          const wh = Math.max(0.2, el.winH || 1.4);
+          winArea += el.w * wh;
+
+          // Откосы: 2 высоты + 1 ширина
+          const revLen = 2 * wh + el.w;
+          const revDepth = el.revealDepth ? el.revealDepth : defaultRevealDepth;
+          roomRevealLen += revLen;
+          roomRevealArea += revLen * revDepth;
+
+          // Подоконник: ширина + выступ по краям (по умолчанию +10 см)
+          const sLen = el.w + sillExtend;
+          roomSillLen += sLen;
+          roomSillArea += sLen * sillDepth;
+        } else if (el.type === 'door') {
+          const dh = 2.05;
+          doorArea += el.w * dh;
+          doorWidth += el.w;
+        }
+      });
+
+      const deductedWalls = (subWindows ? winArea : 0) + (subDoors ? doorArea : 0);
+      const netWalls = Math.max(0, grossWalls - deductedWalls);
+      const floorSkirtLen = Math.max(0, perim - (subDoorSkirt ? doorWidth : 0));
+      const ceilingSkirtLen = perim;
+
+      totalFloor += floorArea;
+      totalCeiling += ceilingArea;
+      totalGrossWalls += grossWalls;
+      totalWinArea += winArea;
+      totalDoorArea += doorArea;
+      totalDoorWidth += doorWidth;
+      totalFloorSkirtLen += floorSkirtLen;
+      totalCeilingSkirtLen += ceilingSkirtLen;
+
+      totalRevealLinear += roomRevealLen;
+      totalRevealArea += roomRevealArea;
+      totalSillLinear += roomSillLen;
+      totalSillArea += roomSillArea;
+
+      return {
+        id: r.id,
+        name: r.name,
+        floorArea,
+        ceilingArea,
+        perim,
+        grossWalls,
+        winArea,
+        doorArea,
+        deductedWalls,
+        netWalls,
+        revealLen: roomRevealLen,
+        revealArea: roomRevealArea,
+        sillLen: roomSillLen,
+        sillArea: roomSillArea,
+        floorSkirtLen,
+        ceilingSkirtLen
+      };
+    });
+
+    let freeWallsArea = 0;
+    let freeWallsLen = 0;
+    walls.forEach(w => {
+      const len = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
+      freeWallsLen += len;
+      freeWallsArea += len * wallH;
+    });
+
+    totalGrossWalls += freeWallsArea;
+    totalFloorSkirtLen += freeWallsLen;
+    totalCeilingSkirtLen += freeWallsLen;
+
+    const totalDeductedWalls = (subWindows ? totalWinArea : 0) + (subDoors ? totalDoorArea : 0);
+    const totalNetWalls = Math.max(0, totalGrossWalls - totalDeductedWalls);
+    const totalFloorSkirtArea = totalFloorSkirtLen * skirtH;
+
+    return {
+      wallH,
+      skirtH,
+      defaultRevealDepth,
+      sillExtend,
+      sillDepth,
+      subWindows,
+      subDoors,
+      subDoorSkirt,
+      totalFloor,
+      totalCeiling,
+      totalGrossWalls,
+      totalWinArea,
+      totalDoorArea,
+      totalDeductedWalls,
+      totalNetWalls,
+      totalRevealLinear,
+      totalRevealArea,
+      totalSillLinear,
+      totalSillArea,
+      totalFloorSkirtLen,
+      totalFloorSkirtArea,
+      totalCeilingSkirtLen,
+      perRoom
+    };
+  }
+
+  function buildSummaryTextReport(m) {
+    const lines = [
+      `СВОДКА ЗАМЕРОВ (Высота стен H = ${m.wallH.toFixed(2)} м)`,
+      `• Площадь пола: ${m.totalFloor.toFixed(2)} м²`,
+      `• Площадь потолка: ${m.totalCeiling.toFixed(2)} м²`,
+      `• Площадь стен (грязная): ${m.totalGrossWalls.toFixed(2)} м²`,
+      `• Вычет окон: −${m.totalWinArea.toFixed(2)} м²${m.subWindows ? ' (учтено)' : ' (не вычитается)'}`,
+      `• Вычет дверей из стен: −${m.totalDoorArea.toFixed(2)} м²${m.subDoors ? ' (учтено)' : ' (не вычитается)'}`,
+      `• Площадь стен (чистая): ${m.totalNetWalls.toFixed(2)} м²`,
+      `• Оконные откосы (2×В+Ш): ${m.totalRevealLinear.toFixed(2)} м.п. (глубина ${(m.defaultRevealDepth * 100).toFixed(0)} см, площадь откосов: ${m.totalRevealArea.toFixed(2)} м²)`,
+      `• Подоконники (Ш + ${(m.sillExtend * 100).toFixed(0)} см): ${m.totalSillLinear.toFixed(2)} м.п. (площадь: ${m.totalSillArea.toFixed(2)} м²)`,
+      `• Напольный плинтус: ${m.totalFloorSkirtLen.toFixed(2)} м.п. (лента: ${m.totalFloorSkirtArea.toFixed(2)} м²)`,
+      `• Потолочный плинтус (галтель): ${m.totalCeilingSkirtLen.toFixed(2)} м.п.`
+    ];
+    if (m.perRoom.length) {
+      lines.push('', 'По помещениям:');
+      m.perRoom.forEach((rm, i) => {
+        lines.push(`${i + 1}. ${rm.name}: пол ${rm.floorArea.toFixed(2)} м², потолок ${rm.ceilingArea.toFixed(2)} м², стены ${rm.netWalls.toFixed(2)} м² (окна −${rm.winArea.toFixed(2)} м²), откосы ${rm.revealLen.toFixed(2)} м.п., подоконники ${rm.sillLen.toFixed(2)} м.п., плинтус пола ${rm.floorSkirtLen.toFixed(2)} м.п., галтель ${rm.ceilingSkirtLen.toFixed(2)} м.п.`);
+      });
+    }
+    return lines.join('\n');
+  }
+
+  /* ===================== РЕДАКТИРОВАНИЕ КОНКРЕТНОЙ СТЕНЫ ===================== */
+  function moveSingleRoomWall(room, side, targetCoord) {
+    const minDim = 0.5;
+    const sc = snap(targetCoord, gridStep);
+    if (side === 'top') {
+      const bottom = r2(room.y + room.d);
+      const ny = Math.min(sc, bottom - minDim);
+      room.y = r2(ny);
+      room.d = r2(bottom - ny);
+    } else if (side === 'bottom') {
+      room.d = Math.max(minDim, r2(sc - room.y));
+    } else if (side === 'left') {
+      const right = r2(room.x + room.w);
+      const nx = Math.min(sc, right - minDim);
+      room.x = r2(nx);
+      room.w = r2(right - nx);
+    } else if (side === 'right') {
+      room.w = Math.max(minDim, r2(sc - room.x));
+    }
+
+    const wallLen = (side === 'top' || side === 'bottom') ? room.w : room.d;
+    elems.forEach(el => {
+      if (el.roomId === room.id && el.side === side) {
+        if (el.w > wallLen) el.w = Math.max(0.3, r2(wallLen));
+        if (el.pos + el.w > wallLen) el.pos = Math.max(0, r2(wallLen - el.w));
+      }
+    });
+  }
+
+  function openWallInspector(target) {
+    if (target.kind === 'roomWall') {
+      const r = target.room;
+      const isHoriz = target.side === 'top' || target.side === 'bottom';
+      const curLen = isHoriz ? r.w : r.d;
+      const sideRu = { top: 'Верхняя стена', bottom: 'Нижняя стена', left: 'Левая стена', right: 'Правая стена' }[target.side];
+
+      openModal({
+        title: `🧱 ${sideRu} — ${r.name}`,
+        desc: 'Ручной ввод длины выбранной стены (в метрах), вставка проёмов или разводки:',
+        html: `
+          <div class="r2">
+            <div>
+              <label>Длина стены (м)</label>
+              <input type="number" id="mWallLen" value="${curLen}" step="0.05" min="0.5">
+            </div>
+            <div>
+              <label>Толщина стены (м)</label>
+              <input type="number" id="mWallThick" value="${r.wallThick || 0.2}" step="0.05" min="0.05" max="0.6">
+            </div>
+          </div>
+          <div class="r3" style="margin-top:8px">
+            <button class="ai-btn" id="mAddDoorHere">+ Дверь</button>
+            <button class="ai-btn" id="mAddWinHere">+ Окно</button>
+            <button id="mGoMepHere">⚡ Сети/Балки</button>
+          </div>
+        `,
+        onOk: () => {
+          const nLen = Math.max(0.5, r2(parseFloat(document.getElementById('mWallLen').value) || curLen));
+          const nThk = Math.max(0.05, Math.min(0.6, r2(parseFloat(document.getElementById('mWallThick').value) || 0.2)));
+          pushHistory();
+          r.wallThick = nThk;
+          if (target.side === 'top') {
+            const oldBottom = r.y + r.d;
+            r.y = r2(oldBottom - nLen);
+            r.d = nLen;
+          } else if (target.side === 'bottom') {
+            r.d = nLen;
+          } else if (target.side === 'left') {
+            const oldRight = r.x + r.w;
+            r.x = r2(oldRight - nLen);
+            r.w = nLen;
+          } else if (target.side === 'right') {
+            r.w = nLen;
+          }
+          updateAll();
+          toast(`Длина стены обновлена: ${fmtLen(nLen)}`, 'ok');
+        }
+      });
+
+      document.getElementById('mAddDoorHere').onclick = () => { closeModal(); quickInsertOpening(r, target.side, 'door'); };
+      document.getElementById('mAddWinHere').onclick = () => { closeModal(); quickInsertOpening(r, target.side, 'window'); };
+      document.getElementById('mGoMepHere').onclick = () => {
+        closeModal();
+        selected = { kind: 'roomWall', roomId: r.id, side: target.side };
+        openPaneTab('pMep', true);
+        updateAll();
+      };
+    } else if (target.kind === 'wall') {
+      const w = target.wall;
+      const curLen = r2(Math.hypot(w.x2 - w.x1, w.y2 - w.y1));
+      openModal({
+        title: '🧱 Свободная стена',
+        desc: 'Измените длину отрезка стены (в метрах):',
+        html: `
+          <div class="r2">
+            <div><label>Длина (м)</label><input type="number" id="mFreeLen" value="${curLen}" step="0.05" min="0.2"></div>
+            <div><label>Толщина (м)</label><input type="number" id="mFreeThk" value="${w.thick || 0.15}" step="0.05" min="0.05" max="0.6"></div>
+          </div>
+        `,
+        onOk: () => {
+          const nLen = Math.max(0.2, r2(parseFloat(document.getElementById('mFreeLen').value) || curLen));
+          const nThk = Math.max(0.05, Math.min(0.6, r2(parseFloat(document.getElementById('mFreeThk').value) || 0.15)));
+          const ang = Math.atan2(w.y2 - w.y1, w.x2 - w.x1);
+          pushHistory();
+          w.thick = nThk;
+          w.x2 = r2(w.x1 + Math.cos(ang) * nLen);
+          w.y2 = r2(w.y1 + Math.sin(ang) * nLen);
+          updateAll();
+        }
+      });
+    }
+  }
+
+  function quickInsertOpening(room, side, type) {
+    const wallLen = (side === 'top' || side === 'bottom') ? room.w : room.d;
+    const ow = Math.min(wallLen - 0.1, type === 'door' ? 0.9 : 1.4);
+    if (ow < 0.35) { toast('Стена слишком короткая для проёма', 'err'); return; }
+    pushHistory();
+    const el = {
+      id: uid++,
+      type,
+      roomId: room.id,
+      side,
+      pos: r2(Math.max(0.1, (wallLen - ow) / 2)),
+      w: r2(ow),
+      style: type === 'door' ? 'swing' : 'double',
+      swing: 'in-left',
+      sill: 0.9,
+      winH: 1.4,
+      revealDepth: null
+    };
+    elems.push(el);
+    selected = { kind: 'elem', id: el.id };
+    updateAll();
+    toast(`${type === 'door' ? 'Дверь' : 'Окно'} добавлено в стену`, 'ok');
+  }
+
+  /* ===================== УМНЫЙ ВВОД «✍️ РУЧКОЙ» ===================== */
+  function simplifyPts(pts, eps) {
+    if (pts.length <= 2) return pts;
+    let maxD = 0, idx = 0;
+    const end = pts.length - 1;
+    for (let i = 1; i < end; i++) {
+      const d = ptSegDist(pts[i].x, pts[i].y, pts[0].x, pts[0].y, pts[end].x, pts[end].y);
+      if (d > maxD) { maxD = d; idx = i; }
+    }
+    if (maxD > eps) {
+      return simplifyPts(pts.slice(0, idx + 1), eps).slice(0, -1).concat(simplifyPts(pts.slice(idx), eps));
+    }
+    return [pts[0], pts[end]];
+  }
+
+  function finishPenStroke(raw) {
+    if (raw.length < 3) return;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const p of raw) {
+      if (p.x < minX) minX = p.x; if (p.y < minY) minY = p.y;
+      if (p.x > maxX) maxX = p.x; if (p.y > maxY) maxY = p.y;
+    }
+    const w = maxX - minX, d = maxY - minY;
+    const gap = Math.hypot(raw[raw.length - 1].x - raw[0].x, raw[raw.length - 1].y - raw[0].y);
+
+    if (gap < Math.max(0.85, Math.min(w, d) * 0.4) && w >= 0.6 && d >= 0.6) {
+      pushHistory();
+      const rx = snap(minX, 0.1), ry = snap(minY, 0.1);
+      const rw = Math.max(0.5, snap(w, 0.1)), rd = Math.max(0.5, snap(d, 0.1));
+      const nr = {
+        id: uid++,
+        name: `Комната ${rooms.length + 1}`,
+        x: rx, y: ry, w: rw, d: rd,
+        color: COLORS[cIdx++ % COLORS.length],
+        floor: 'laminate',
+        wallThick: 0.2
+      };
+      rooms.push(nr);
+      selected = { kind: 'room', id: nr.id };
+      vib(15);
+      updateAll();
+      toast(`Помещение ${fmtLen(rw)} × ${fmtLen(rd)} (${(rw * rd).toFixed(2)} м²)`, 'ok');
+      return;
+    }
+
+    const simp = simplifyPts(raw, 0.22);
+    pushHistory();
+    let cur = snapWallPoint(simp[0], null);
+    let count = 0;
+    for (let i = 1; i < simp.length; i++) {
+      const cand = snapWallPoint(simp[i], cur);
+      if (Math.hypot(cand.x - cur.x, cand.y - cur.y) >= 0.25) {
+        walls.push({ id: uid++, x1: cur.x, y1: cur.y, x2: cand.x, y2: cand.y, thick: 0.15 });
+        cur = cand;
+        count++;
+      }
+    }
+    if (count > 0) {
+      vib(12);
+      updateAll();
+      toast(`Добавлено стен с привязкой краёв: ${count}`, 'ok');
+    }
+  }
+
+  /* ===================== РАСПОЗНАВАНИЕ ФОТО / НАБРОСКА ===================== */
+  function handlePhotoFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      const dataUrl = ev.target.result;
+      const img = new Image();
+      img.onload = async () => {
+        bgPhoto = {
+          img,
+          x: 0,
+          y: 0,
+          mPerPx: 8.0 / Math.max(img.width, 1),
+          opacity: 0.40
+        };
+        document.getElementById('bgLayerBox').style.display = 'block';
+        draw();
+
+        const apiKey = (document.getElementById('geminiKeyInput').value || localStorage.getItem(API_KEY_STORAGE) || '').trim();
+        let draftRooms = [];
+        let draftWalls = [];
+
+        if (apiKey) {
+          openModal({
+            title: '🤖 Распознаём эскиз через Gemini Vision...',
+            desc: 'Считываем стены и размеры вдоль стен...',
+            busy: true,
+            busyText: 'Анализ фото и цифр вдоль стен...'
+          });
+          try {
+            const base64 = dataUrl.split(',')[1];
+            const mime = file.type || 'image/jpeg';
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{
+                  role: 'user',
+                  parts: [
+                    {
+                      text: `Проанализируй фотографию плана квартиры/помещения и размеры вдоль стен (в метрах).
+Верни ТОЛЬКО JSON:
+{"rooms":[{"name":"Комната","x":0,"y":0,"w":4.0,"d":3.5}],"walls":[{"x1":0,"y1":0,"x2":4.0,"y2":0}]}`
+                    },
+                    { inlineData: { mimeType: mime, data: base64 } }
+                  ]
+                }],
+                generationConfig: { responseMimeType: 'application/json' }
+              })
+            });
+            const json = await res.json();
+            const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (txt) {
+              const parsed = JSON.parse(txt);
+              draftRooms = Array.isArray(parsed.rooms) ? parsed.rooms : [];
+              draftWalls = Array.isArray(parsed.walls) ? parsed.walls : [];
+            }
+          } catch (err) {
+            toast('Применён локальный анализ наброска', 'info');
+          }
+          closeModal();
+        }
+
+        if (!draftRooms.length && !draftWalls.length) {
+          const loc = localAnalyzeSketch(img);
+          draftRooms = loc.rooms;
+          draftWalls = loc.walls;
+        }
+
+        openReviewDraftModal(draftRooms, draftWalls);
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function localAnalyzeSketch(img) {
+    const W = 220;
+    const H = Math.max(60, Math.round(img.height * (W / img.width)));
+    const tcv = document.createElement('canvas');
+    tcv.width = W; tcv.height = H;
+    const tctx = tcv.getContext('2d');
+    tctx.drawImage(img, 0, 0, W, H);
+    const px = tctx.getImageData(0, 0, W, H).data;
+
+    const dark = new Uint8Array(W * H);
+    let minX = W, minY = H, maxX = 0, maxY = 0;
+    for (let y = 1; y < H - 1; y++) {
+      for (let x = 1; x < W - 1; x++) {
+        const i = y * W + x;
+        const lum = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
+        if (lum < 135) {
+          dark[i] = 1;
+          if (x < minX) minX = x; if (y < minY) minY = y;
+          if (x > maxX) maxX = x; if (y > maxY) maxY = y;
+        }
+      }
+    }
+
+    const spanW = Math.max(20, maxX - minX);
+    const spanH = Math.max(20, maxY - minY);
+    const scaleM = 6.0 / Math.max(spanW, spanH);
+    const minSeg = Math.max(10, Math.round(Math.min(spanW, spanH) * 0.16));
+
+    const hLines = [];
+    for (let y = minY; y <= maxY; y += 2) {
+      let start = -1;
+      for (let x = minX; x <= maxX + 1; x++) {
+        const hit = x <= maxX && dark[y * W + x];
+        if (hit && start === -1) start = x;
+        if (!hit && start !== -1) {
+          if (x - start >= minSeg) {
+            const g = hLines.find(l => Math.abs(l.y - y) <= 4 && Math.max(l.x1, start) <= Math.min(l.x2, x - 1) + 5);
+            if (g) { g.x1 = Math.min(g.x1, start); g.x2 = Math.max(g.x2, x - 1); g.y = Math.round((g.y + y) / 2); }
+            else hLines.push({ y, x1: start, x2: x - 1 });
+          }
+          start = -1;
+        }
+      }
+    }
+
+    const vLines = [];
+    for (let x = minX; x <= maxX; x += 2) {
+      let start = -1;
+      for (let y = minY; y <= maxY + 1; y++) {
+        const hit = y <= maxY && dark[y * W + x];
+        if (hit && start === -1) start = y;
+        if (!hit && start !== -1) {
+          if (y - start >= minSeg) {
+            const g = vLines.find(l => Math.abs(l.x - x) <= 4 && Math.max(l.y1, start) <= Math.min(l.y2, y - 1) + 5);
+            if (g) { g.y1 = Math.min(g.y1, start); g.y2 = Math.max(g.y2, y - 1); g.x = Math.round((g.x + x) / 2); }
+            else vLines.push({ x, y1: start, y2: y - 1 });
+          }
+          start = -1;
+        }
+      }
+    }
+
+    const xs = Array.from(new Set(vLines.map(v => r2((v.x - minX) * scaleM)))).sort((a, b) => a - b);
+    const ys = Array.from(new Set(hLines.map(h => r2((h.y - minY) * scaleM)))).sort((a, b) => a - b);
+
+    const outRooms = [];
+    if (xs.length >= 2 && ys.length >= 2) {
+      for (let iy = 0; iy < ys.length - 1; iy++) {
+        for (let ix = 0; ix < xs.length - 1; ix++) {
+          const rw = r2(xs[ix + 1] - xs[ix]);
+          const rd = r2(ys[iy + 1] - ys[iy]);
+          if (rw >= 0.8 && rd >= 0.8) {
+            outRooms.push({ name: `Помещение ${outRooms.length + 1}`, x: xs[ix], y: ys[iy], w: rw, d: rd });
+          }
+        }
+      }
+    }
+    if (!outRooms.length) {
+      outRooms.push({ name: 'Комната 1', x: 0, y: 0, w: Math.max(1.5, r2(spanW * scaleM)), d: Math.max(1.5, r2(spanH * scaleM)) });
+    }
+    return { rooms: outRooms, walls: [] };
+  }
+
+  function openReviewDraftModal(draftRooms, draftWalls) {
+    let rowsHtml = '';
+    draftRooms.forEach((rm, i) => {
+      rowsHtml += `
+        <div style="background:rgba(255,255,255,0.04);padding:8px;border-radius:10px;margin-bottom:8px;border:1px solid rgba(255,255,255,0.08)">
+          <label>Название помещения #${i + 1}</label>
+          <input type="text" class="dr-name" value="${rm.name || 'Комната ' + (i + 1)}" style="margin-bottom:6px">
+          <div class="r2" style="margin-bottom:0">
+            <div><label>Ширина вдоль стены (м)</label><input type="number" class="dr-w" value="${r2(rm.w || 3.5)}" step="0.05" min="0.5"></div>
+            <div><label>Длина вдоль стены (м)</label><input type="number" class="dr-d" value="${r2(rm.d || 4.0)}" step="0.05" min="0.5"></div>
+          </div>
+        </div>
+      `;
+    });
+
+    openModal({
+      title: '📝 Проверка распознанных замеров',
+      desc: 'Проверьте размеры вдоль стен и нажмите «Построить план»:',
+      html: rowsHtml || '<p>Контуры не найдены — подложка добавлена на холст.</p>',
+      okLabel: 'Построить план',
+      onOk: () => {
+        const names = Array.from(document.querySelectorAll('.dr-name')).map(i => i.value.trim() || 'Комната');
+        const ws = Array.from(document.querySelectorAll('.dr-w')).map(i => Math.max(0.5, r2(parseFloat(i.value) || 3.0)));
+        const ds = Array.from(document.querySelectorAll('.dr-d')).map(i => Math.max(0.5, r2(parseFloat(i.value) || 3.0)));
+        if (!names.length) return;
+        pushHistory();
+        rooms = []; elems = []; walls = []; furns = []; mepItems = []; uid = 1; cIdx = 0;
+        let curX = 0;
+        names.forEach((nm, idx) => {
+          const orig = draftRooms[idx] || { x: curX, y: 0 };
+          const rx = idx === 0 ? 0 : r2(orig.x || curX);
+          const ry = r2(orig.y || 0);
+          rooms.push({ id: uid++, name: nm, x: rx, y: ry, w: ws[idx], d: ds[idx], color: COLORS[cIdx++ % COLORS.length], floor: 'laminate', wallThick: 0.2 });
+          curX = r2(rx + ws[idx]);
+        });
+        fitToView();
+        updateAll();
+        vib(18);
+        toast(`План построен! Помещений: ${rooms.length}`, 'ok');
+      }
+    });
+  }
+
+  /* ===================== ГЕНЕРАТОР РЕАЛИСТИЧНОЙ КАРТИНКИ / РЕНДЕРА ===================== */
+  function buildAutoRenderPrompt(opts) {
+    const scopeText = opts.scope === 'room'
+      ? (rooms.find(r => r.id === opts.roomId)?.name || 'выбранная комната')
+      : (opts.scope === 'exterior' ? 'фасад и крыша дома снаружи' : 'вся квартира / интерьер помещений');
+    const dimsText = rooms.map(r => `${r.name} ${r.w}×${r.d} м (${r.floor || 'ламинат'})`).join(', ') || 'жилое помещение';
+    const furnText = furns.map(f => f.label.replace(/^[^\s]+\s/, '')).slice(0, 6).join(', ') || 'базовая мебель';
+    const winCount = elems.filter(e => e.type === 'window').length;
+    const beamCount = mepItems.filter(m => m.kind === 'beam').length;
+    return `Архитектурный фотореалистичный рендер (${opts.style}), объект: ${scopeText}. Планировка: ${dimsText}. Окон: ${winCount}, мебель: ${furnText}${beamCount ? `, балок: ${beamCount}` : ''}. Освещение: ${opts.lighting}, ракурс: ${opts.angle}. Детализированные текстуры пола и стен, мягкие тени, реалистичное стекло и свет.`;
+  }
+
+  function synthesizeRealisticRenderCanvas(opts, outCanvas) {
+    const W = 1280, H = 720;
+    outCanvas.width = W;
+    outCanvas.height = H;
+    const g = outCanvas.getContext('2d');
+
+    const palettes = {
+      minimal: { wall: '#e8e4dc', wallShade: '#cfc9be', floorA: '#b8966d', floorB: '#9e7c55', accent: '#2b303a' },
+      scandi: { wall: '#f2efe9', wallShade: '#d9d3c7', floorA: '#d6bc96', floorB: '#c2a47a', accent: '#5b7c8d' },
+      loft: { wall: '#8f654c', wallShade: '#694734', floorA: '#5b5f66', floorB: '#474b52', accent: '#1f2226' },
+      classic: { wall: '#efe6d5', wallShade: '#d4c6ae', floorA: '#8c5832', floorB: '#704424', accent: '#c99b52' },
+      japandi: { wall: '#e6dfd3', wallShade: '#cbc1b1', floorA: '#b58d63', floorB: '#99734b', accent: '#3d483f' }
+    };
+    const pal = palettes[opts.style] || palettes.minimal;
+
+    const skyGrad = g.createLinearGradient(0, 0, 0, H * 0.62);
+    if (opts.lighting === 'sunset') {
+      skyGrad.addColorStop(0, '#3a2c4a');
+      skyGrad.addColorStop(0.55, '#d97856');
+      skyGrad.addColorStop(1, '#f7c588');
+    } else if (opts.lighting === 'evening') {
+      skyGrad.addColorStop(0, '#182032');
+      skyGrad.addColorStop(1, '#2d374e');
+    } else if (opts.lighting === 'night') {
+      skyGrad.addColorStop(0, '#090d16');
+      skyGrad.addColorStop(1, '#141c2e');
+    } else {
+      skyGrad.addColorStop(0, '#7eb8e6');
+      skyGrad.addColorStop(1, '#dceefa');
+    }
+
+    if (opts.scope === 'exterior' || opts.angle === 'exterior') {
+      // Фасад дома и крыша снаружи
+      g.fillStyle = skyGrad;
+      g.fillRect(0, 0, W, H);
+
+      // Солнце / луна
+      const sunX = opts.lighting === 'sunset' ? W * 0.78 : W * 0.82;
+      const sunY = opts.lighting === 'sunset' ? H * 0.34 : H * 0.16;
+      const sunGlow = g.createRadialGradient(sunX, sunY, 8, sunX, sunY, 130);
+      sunGlow.addColorStop(0, opts.lighting === 'night' ? 'rgba(240,248,255,0.95)' : 'rgba(255,244,210,0.95)');
+      sunGlow.addColorStop(1, 'rgba(255,244,210,0)');
+      g.fillStyle = sunGlow;
+      g.beginPath(); g.arc(sunX, sunY, 130, 0, Math.PI * 2); g.fill();
+
+      // Газон / земля
+      const groundGrad = g.createLinearGradient(0, H * 0.62, 0, H);
+      groundGrad.addColorStop(0, opts.lighting === 'night' ? '#17261c' : '#4a6b3d');
+      groundGrad.addColorStop(1, opts.lighting === 'night' ? '#0e1711' : '#314928');
+      g.fillStyle = groundGrad;
+      g.fillRect(0, H * 0.62, W, H * 0.38);
+
+      // Стены дома
+      const hx = W * 0.24, hy = H * 0.38, hw = W * 0.52, hh = H * 0.30;
+      g.fillStyle = pal.wall;
+      g.fillRect(hx, hy, hw, hh);
+      g.strokeStyle = 'rgba(0,0,0,0.22)';
+      g.lineWidth = 2;
+      g.strokeRect(hx, hy, hw, hh);
+
+      // Крыша
+      g.fillStyle = roofStyle === 'flat' ? '#4a5058' : '#8d3f2c';
+      g.beginPath();
+      if (roofStyle === 'flat') {
+        g.moveTo(hx - 24, hy); g.lineTo(hx + hw + 24, hy); g.lineTo(hx + hw + 14, hy - 34); g.lineTo(hx - 14, hy - 34);
+      } else {
+        g.moveTo(hx - 36, hy); g.lineTo(hx + hw / 2, hy - 145); g.lineTo(hx + hw + 36, hy);
+      }
+      g.closePath();
+      g.fill();
+      g.stroke();
+
+      // Окна на фасаде
+      const winTotal = Math.max(2, Math.min(5, elems.filter(e => e.type === 'window').length || 3));
+      for (let i = 0; i < winTotal; i++) {
+        const wx = hx + 48 + i * ((hw - 120) / Math.max(1, winTotal - 1));
+        const wy = hy + 55, ww = 72, wh = 86;
+        g.fillStyle = (opts.lighting === 'evening' || opts.lighting === 'night') ? '#ffd166' : '#89c4f4';
+        g.fillRect(wx, wy, ww, wh);
+        g.strokeStyle = '#ffffff';
+        g.lineWidth = 5;
+        g.strokeRect(wx, wy, ww, wh);
+        g.lineWidth = 2;
+        g.beginPath(); g.moveTo(wx + ww / 2, wy); g.lineTo(wx + ww / 2, wy + wh); g.stroke();
+      }
+    } else {
+      // Реалистичный вид интерьера комнаты/квартиры
+      const targetRoom = opts.scope === 'room'
+        ? (rooms.find(r => r.id === opts.roomId) || rooms[0])
+        : rooms[0];
+
+      const horizonY = opts.angle === 'iso' ? H * 0.34 : H * 0.50;
+      const roomBox = { x: W * 0.14, y: H * 0.08, w: W * 0.72, h: H * 0.80 };
+
+      // Потолок
+      g.fillStyle = opts.lighting === 'night' ? '#1b202c' : '#e4dfd5';
+      g.fillRect(roomBox.x, roomBox.y, roomBox.w, horizonY - roomBox.y);
+
+      // Пол с перспективой
+      const floorGrad = g.createLinearGradient(0, horizonY, 0, roomBox.y + roomBox.h);
+      floorGrad.addColorStop(0, pal.floorB);
+      floorGrad.addColorStop(1, pal.floorA);
+      g.fillStyle = floorGrad;
+      g.fillRect(roomBox.x, horizonY, roomBox.w, roomBox.y + roomBox.h - horizonY);
+
+      // Доски пола / плитка
+      g.strokeStyle = 'rgba(0,0,0,0.16)';
+      g.lineWidth = 1;
+      for (let px = roomBox.x; px <= roomBox.x + roomBox.w; px += 46) {
+        g.beginPath(); g.moveTo(px, horizonY); g.lineTo(px + (px - W / 2) * 0.25, roomBox.y + roomBox.h); g.stroke();
+      }
+      for (let py = horizonY + 24; py < roomBox.y + roomBox.h; py += 28) {
+        g.beginPath(); g.moveTo(roomBox.x, py); g.lineTo(roomBox.x + roomBox.w, py); g.stroke();
+      }
+
+      // Дальняя стена
+      const wallTop = roomBox.y + 42;
+      const wallBot = horizonY + 12;
+      g.fillStyle = opts.lighting === 'night' ? '#252a36' : pal.wall;
+      g.fillRect(roomBox.x + 80, wallTop, roomBox.w - 160, wallBot - wallTop);
+
+      // Потолочные балки (если есть в проекте)
+      const hasBeams = mepItems.some(m => m.kind === 'beam');
+      if (hasBeams) {
+        g.fillStyle = pal.accent;
+        for (let bx = roomBox.x + 120; bx < roomBox.x + roomBox.w - 100; bx += 140) {
+          g.fillRect(bx, roomBox.y, 22, wallTop - roomBox.y + 16);
+        }
+      }
+
+      // Окно на стене с видом наружу и световым лучом
+      const winX = W * 0.38, winY = wallTop + 26, winW = 190, winH = 126;
+      g.fillStyle = skyGrad;
+      g.fillRect(winX, winY, winW, winH);
+      g.strokeStyle = '#f7f4ee';
+      g.lineWidth = 7;
+      g.strokeRect(winX, winY, winW, winH);
+
+      // Мягкий световой поток от окна на пол
+      const beamGrad = g.createLinearGradient(winX + winW / 2, winY + winH, winX + winW / 2, roomBox.y + roomBox.h);
+      const lightAlpha = opts.lighting === 'night' ? 0.06 : (opts.lighting === 'sunset' ? 0.28 : 0.22);
+      beamGrad.addColorStop(0, `rgba(255, 240, 200, ${lightAlpha})`);
+      beamGrad.addColorStop(1, 'rgba(255, 240, 200, 0)');
+      g.fillStyle = beamGrad;
+      g.beginPath();
+      g.moveTo(winX, winY + winH);
+      g.lineTo(winX + winW, winY + winH);
+      g.lineTo(winX + winW + 90, roomBox.y + roomBox.h - 20);
+      g.lineTo(winX - 70, roomBox.y + roomBox.h - 20);
+      g.closePath();
+      g.fill();
+
+      // Подоконник (с учётом выступа +10 см)
+      g.fillStyle = '#f5f2eb';
+      g.fillRect(winX - 10, winY + winH, winW + 20, 12);
+
+      // Плинтус по низу дальней стены
+      g.fillStyle = pal.accent;
+      g.fillRect(roomBox.x + 80, wallBot - 8, roomBox.w - 160, 8);
+
+      // Реалистичный диван / мебель в комнате
+      const sofaX = W * 0.34, sofaY = horizonY + 58, sofaW = 360, sofaH = 105;
+      g.fillStyle = 'rgba(0,0,0,0.28)';
+      g.beginPath(); g.ellipse(sofaX + sofaW / 2, sofaY + sofaH + 8, sofaW * 0.52, 16, 0, 0, Math.PI * 2); g.fill();
+
+      g.fillStyle = pal.accent;
+      rRect(sofaX, sofaY, sofaW, sofaH, 16); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.12)';
+      rRect(sofaX + 14, sofaY + 18, sofaW - 28, sofaH - 32, 10); g.fill();
+
+      // Тёплый светильник/бра
+      if (opts.lighting === 'evening' || opts.lighting === 'night') {
+        const glow = g.createRadialGradient(winX + winW + 90, winY + 50, 5, winX + winW + 90, winY + 50, 160);
+        glow.addColorStop(0, 'rgba(255, 196, 107, 0.55)');
+        glow.addColorStop(1, 'rgba(255, 196, 107, 0)');
+        g.fillStyle = glow;
+        g.beginPath(); g.arc(winX + winW + 90, winY + 50, 160, 0, Math.PI * 2); g.fill();
+      }
+
+      if (targetRoom) {
+        g.fillStyle = 'rgba(15,17,23,0.72)';
+        rRect(roomBox.x + 16, roomBox.y + 14, 240, 30, 8); g.fill();
+        g.fillStyle = '#f0c07a';
+        g.font = '700 13px Inter, sans-serif';
+        g.fillText(`${targetRoom.name} · ${targetRoom.w}×${targetRoom.d} м (${(targetRoom.w * targetRoom.d).toFixed(2)} м²)`, roomBox.x + 26, roomBox.y + 33);
+      }
+    }
+
+    // Нижняя подпись параметров рендера
+    g.fillStyle = 'rgba(12, 15, 21, 0.78)';
+    g.fillRect(0, H - 36, W, 36);
+    g.fillStyle = '#f3eee4';
+    g.font = '600 12px Inter, sans-serif';
+    g.fillText(`План квартиры PRO v14 · Стиль: ${opts.style} · Свет: ${opts.lighting} · Ракурс: ${opts.angle}`, 18, H - 13);
+  }
+
+  function openRenderStudioModal() {
+    const defaultRoomId = (selected && selected.roomId) || (selected && selected.kind === 'room' && selected.id) || (rooms[0] && rooms[0].id) || 0;
+    const roomOpts = rooms.map(r => `<option value="${r.id}" ${r.id === defaultRoomId ? 'selected' : ''}>${r.name} (${r.w}×${r.d} м)</option>`).join('');
+
+    const initialOpts = {
+      scope: rooms.length ? 'room' : 'apartment',
+      roomId: defaultRoomId,
+      style: 'minimal',
+      lighting: 'day',
+      angle: 'eye'
+    };
+    initialOpts.prompt = buildAutoRenderPrompt(initialOpts);
+
+    const galleryHtml = renderGallery.length
+      ? `<div class="gallery-strip" id="renderGalleryStrip">${renderGallery.map((item, idx) =>
+          `<img src="${item.url}" class="gallery-thumb ${idx === 0 ? 'active' : ''}" data-idx="${idx}" title="${item.label}">`
+        ).join('')}</div>`
+      : '';
+
+    openModal({
+      title: '🖼 Реалистичный вид (генератор картинки)',
+      desc: 'Выберите объект, стиль, освещение и ракурс — система сформирует описание по плану и создаст реалистичную картинку.',
+      hideConfirm: true,
+      html: `
+        <div class="r2">
+          <div>
+            <label>Что рендерим</label>
+            <select id="renScope">
+              <option value="room" selected>Выбранная комната</option>
+              <option value="apartment">Вся квартира / интерьер</option>
+              <option value="exterior">Фасад и крыша дома</option>
+            </select>
+          </div>
+          <div id="renRoomWrap">
+            <label>Комната</label>
+            <select id="renRoomId">${roomOpts || '<option value="0">Помещение</option>'}</select>
+          </div>
+        </div>
+        <div class="r3">
+          <div>
+            <label>Стиль</label>
+            <select id="renStyle">
+              <option value="minimal" selected>Современный минимализм</option>
+              <option value="scandi">Скандинавский</option>
+              <option value="loft">Лофт</option>
+              <option value="classic">Тёплая классика</option>
+              <option value="japandi">Японди</option>
+            </select>
+          </div>
+          <div>
+            <label>Освещение</label>
+            <select id="renLighting">
+              <option value="day" selected>Дневной свет из окон</option>
+              <option value="sunset">Тёплый вечер / закат</option>
+              <option value="evening">Уютный вечерний свет</option>
+              <option value="night">Ночная подсветка</option>
+            </select>
+          </div>
+          <div>
+            <label>Ракурс</label>
+            <select id="renAngle">
+              <option value="eye" selected>Уровень глаз в комнате</option>
+              <option value="iso">Изометрия / 3D-разрез</option>
+              <option value="exterior">Вид снаружи с крышей</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label>Описание сцены (автоматически по вашему плану)</label>
+          <textarea id="renPrompt">${initialOpts.prompt}</textarea>
+        </div>
+        <div class="r2" style="margin-top:8px">
+          <button class="primary" id="btnGenRenderNow">✨ Сгенерировать картинку</button>
+          <button class="ai-btn" id="btnGenAiImage">🤖 ИИ-генерация (Gemini)</button>
+        </div>
+        <div class="render-preview-wrap">
+          <canvas id="renderPreviewCv" width="1280" height="720"></canvas>
+          <img id="renderPreviewImg" style="display:none" alt="Рендер">
+        </div>
+        <div class="r2" style="margin-top:8px">
+          <button id="btnDownloadRenderPng">⬇ Скачать картинку (PNG)</button>
+          <button id="btnPutRenderOnPlan">📌 Вставить на план / подложку</button>
+        </div>
+        ${galleryHtml}
+      `
+    });
+
+    const prevCv = document.getElementById('renderPreviewCv');
+    const prevImg = document.getElementById('renderPreviewImg');
+
+    const gatherOpts = () => ({
+      scope: document.getElementById('renScope').value,
+      roomId: parseInt(document.getElementById('renRoomId').value) || 0,
+      style: document.getElementById('renStyle').value,
+      lighting: document.getElementById('renLighting').value,
+      angle: document.getElementById('renAngle').value,
+      prompt: document.getElementById('renPrompt').value
+    });
+
+    const runLocalRender = () => {
+      const o = gatherOpts();
+      prevImg.style.display = 'none';
+      prevCv.style.display = 'block';
+      synthesizeRealisticRenderCanvas(o, prevCv);
+      const url = prevCv.toDataURL('image/png');
+      renderGallery.unshift({ url, label: `${o.style} · ${o.lighting}` });
+      if (renderGallery.length > 8) renderGallery.pop();
+    };
+
+    ['renScope', 'renRoomId', 'renStyle', 'renLighting', 'renAngle'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        const o = gatherOpts();
+        document.getElementById('renPrompt').value = buildAutoRenderPrompt(o);
+        runLocalRender();
+      });
+    });
+
+    document.getElementById('btnGenRenderNow').onclick = () => {
+      runLocalRender();
+      toast('Реалистичная картинка сгенерирована', 'ok');
+    };
+
+    document.getElementById('btnGenAiImage').onclick = async () => {
+      const apiKey = (document.getElementById('geminiKeyInput').value || localStorage.getItem(API_KEY_STORAGE) || '').trim();
+      const promptTxt = document.getElementById('renPrompt').value.trim();
+      if (!apiKey) {
+        runLocalRender();
+        toast('Ключ Gemini не задан — выполнен реалистичный рендер на движке студии', 'info');
+        return;
+      }
+      toast('Запрос к Gemini Image...', 'info');
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: promptTxt }] }],
+            generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+          })
+        });
+        const data = await res.json();
+        const imgPart = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+        if (imgPart && imgPart.inlineData.data) {
+          const url = `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
+          prevCv.style.display = 'none';
+          prevImg.style.display = 'block';
+          prevImg.src = url;
+          renderGallery.unshift({ url, label: 'Gemini Render' });
+          toast('ИИ-рендер готов', 'ok');
+        } else {
+          runLocalRender();
+          toast('Построен реалистичный рендер студии', 'info');
+        }
+      } catch (e) {
+        runLocalRender();
+        toast('Построен реалистичный рендер студии', 'info');
+      }
+    };
+
+    document.getElementById('btnDownloadRenderPng').onclick = () => {
+      const url = prevImg.style.display !== 'none' && prevImg.src ? prevImg.src : prevCv.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `render_v14_${Date.now()}.png`;
+      a.click();
+      toast('Картинка рендера сохранена в PNG', 'ok');
+    };
+
+    document.getElementById('btnPutRenderOnPlan').onclick = () => {
+      const url = prevImg.style.display !== 'none' && prevImg.src ? prevImg.src : prevCv.toDataURL('image/png');
+      const im = new Image();
+      im.onload = () => {
+        bgPhoto = { img: im, x: 0, y: 0, mPerPx: 6.0 / Math.max(im.width, 1), opacity: 0.35 };
+        document.getElementById('bgLayerBox').style.display = 'block';
+        closeModal();
+        setViewMode('2d');
+        draw();
+        toast('Картинка добавлена на план для сравнения', 'ok');
+      };
+      im.src = url;
+    };
+
+    document.querySelectorAll('.gallery-thumb').forEach(th => {
+      th.onclick = () => {
+        document.querySelectorAll('.gallery-thumb').forEach(x => x.classList.remove('active'));
+        th.classList.add('active');
+        prevCv.style.display = 'none';
+        prevImg.style.display = 'block';
+        prevImg.src = th.src;
+      };
+    });
+
+    runLocalRender();
+  }
+
+  /* ===================== ИСТОРИЯ И ХРАНЕНИЕ ===================== */
+  function snapState() {
+    return JSON.stringify({ rooms, elems, walls, furns, mepItems, uid, cIdx, roofStyle });
+  }
+
+  function pushHistory() {
+    undoStack.push(snapState());
+    if (undoStack.length > 60) undoStack.shift();
+    redoStack = [];
+    syncHistoryUI();
+  }
+
+  function undo() {
+    if (!undoStack.length) return;
+    redoStack.push(snapState());
+    const d = JSON.parse(undoStack.pop());
+    rooms = d.rooms; elems = d.elems; walls = d.walls; furns = d.furns || []; mepItems = d.mepItems || [];
+    uid = d.uid; cIdx = d.cIdx; roofStyle = d.roofStyle || 'gable';
+    selected = null;
+    updateAll();
+    syncHistoryUI();
+  }
+
+  function redo() {
+    if (!redoStack.length) return;
+    undoStack.push(snapState());
+    const d = JSON.parse(redoStack.pop());
+    rooms = d.rooms; elems = d.elems; walls = d.walls; furns = d.furns || []; mepItems = d.mepItems || [];
+    uid = d.uid; cIdx = d.cIdx; roofStyle = d.roofStyle || 'gable';
+    selected = null;
+    updateAll();
+    syncHistoryUI();
+  }
+
+  function syncHistoryUI() {
+    document.getElementById('btnUndo').disabled = !undoStack.length;
+    document.getElementById('btnRedo').disabled = !redoStack.length;
+  }
+
+  function saveStorage() {
+    try { localStorage.setItem(SAVE_KEY, snapState()); } catch (e) {}
+  }
+
+  function loadStorage() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      const d = JSON.parse(raw);
+      rooms = d.rooms || []; elems = d.elems || []; walls = d.walls || [];
+      furns = d.furns || []; mepItems = d.mepItems || [];
+      uid = d.uid || 1; cIdx = d.cIdx || 0; roofStyle = d.roofStyle || 'gable';
+      document.getElementById('selRoofStyle').value = roofStyle;
+      return rooms.length > 0;
+    } catch (e) { return false; }
+  }
+
+  /* ===================== ОТРИСОВКА: ЦЕЛЬНЫЕ ЛИНИИ, ЛАСТИК-КИСТЬ, СЕТИ/БАЛКИ, 3D И РЕНДЕР ===================== */
+  function resizeCv() {
+    const r = cvWrap.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.max(1, Math.round(r.width * dpr));
+    cv.height = Math.max(1, Math.round(r.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+  window.addEventListener('resize', resizeCv);
+
+  function draw() {
+    const W = cv.clientWidth, H = cv.clientHeight;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#0f1117';
+    ctx.fillRect(0, 0, W, H);
+
+    if (viewMode === '3d') {
+      renderVolumeScene(W, H, false);
+      return;
+    }
+    if (viewMode === 'realistic') {
+      renderVolumeScene(W, H, true);
+      return;
+    }
+
+    const scale = ppm();
+
+    if (bgPhoto && bgPhoto.img) {
+      ctx.save();
+      ctx.globalAlpha = bgPhoto.opacity;
+      const tl = w2s(bgPhoto.x, bgPhoto.y);
+      ctx.drawImage(
+        bgPhoto.img, tl.x, tl.y,
+        bgPhoto.img.width * bgPhoto.mPerPx * scale,
+        bgPhoto.img.height * bgPhoto.mPerPx * scale
+      );
+      ctx.restore();
+    }
+
+    drawGrid2D(W, H, scale);
+
+    rooms.forEach(r => drawRoom2D(r));
+    drawMepAndBeams2D();
+    furns.forEach(f => drawFurn2D(f));
+    elems.forEach(el => drawElem2D(el));
+    drawFreeWalls2D(walls);
+
+    if (snapGuides.length) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(122, 199, 255, 0.65)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([5, 4]);
+      for (const g of snapGuides) {
+        ctx.beginPath();
+        if (g.type === 'v') { const sx = w2s(g.val, 0).x; ctx.moveTo(sx, 0); ctx.lineTo(sx, H); }
+        else { const sy = w2s(0, g.val).y; ctx.moveTo(0, sy); ctx.lineTo(W, sy); }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    if (activeSnapLock) {
+      const lp = w2s(activeSnapLock.x, activeSnapLock.y);
+      ctx.save();
+      ctx.strokeStyle = '#4cc38a';
+      ctx.fillStyle = 'rgba(76, 195, 138, 0.24)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(lp.x, lp.y, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      drawLabel(lp.x, lp.y - 18, `🔒 ${activeSnapLock.label}`, '#4cc38a');
+      ctx.restore();
+    }
+
+    if (tool === 'sketch' && sketchPts.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = '#7ac7ff'; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      const s0 = w2s(sketchPts[0].x, sketchPts[0].y); ctx.moveTo(s0.x, s0.y);
+      for (let i = 1; i < sketchPts.length; i++) { const si = w2s(sketchPts[i].x, sketchPts[i].y); ctx.lineTo(si.x, si.y); }
+      ctx.stroke(); ctx.restore();
+    }
+
+    if (tool === 'wall' && wallPts.length > 0) {
+      ctx.save();
+      ctx.strokeStyle = '#e8a54b'; ctx.lineWidth = 3.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      const p0 = w2s(wallPts[0].x, wallPts[0].y); ctx.moveTo(p0.x, p0.y);
+      for (let i = 1; i < wallPts.length; i++) { const pi = w2s(wallPts[i].x, wallPts[i].y); ctx.lineTo(pi.x, pi.y); }
+      ctx.stroke();
+
+      const last = wallPts[wallPts.length - 1];
+      const lp = w2s(last.x, last.y), mp = w2s(mouseWld.x, mouseWld.y);
+      ctx.strokeStyle = 'rgba(232,165,75,0.55)'; ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(lp.x, lp.y); ctx.lineTo(mp.x, mp.y); ctx.stroke();
+      ctx.setLineDash([]);
+      drawLabel((lp.x + mp.x) / 2, (lp.y + mp.y) / 2 - 14, fmtLen(Math.hypot(mouseWld.x - last.x, mouseWld.y - last.y)), '#f0c07a');
+      ctx.restore();
+    }
+
+    if ((tool === 'measure' || tool === 'calibrate') && measurePts.length > 0) {
+      const p1 = w2s(measurePts[0].x, measurePts[0].y);
+      const w2 = measurePts.length > 1 ? measurePts[1] : mouseWld;
+      const p2 = w2s(w2.x, w2.y);
+      const dist = Math.hypot(w2.x - measurePts[0].x, w2.y - measurePts[0].y);
+      ctx.save();
+      ctx.strokeStyle = tool === 'calibrate' ? '#ff7a7a' : '#4cc38a';
+      ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = tool === 'calibrate' ? '#ff7a7a' : '#4cc38a';
+      ctx.beginPath(); ctx.arc(p1.x, p1.y, 6, 0, Math.PI * 2); ctx.arc(p2.x, p2.y, 6, 0, Math.PI * 2); ctx.fill();
+      drawLabel((p1.x + p2.x) / 2, (p1.y + p2.y) / 2 - 16, tool === 'calibrate' ? 'Эталон' : fmtLen(dist), '#fff');
+      ctx.restore();
+    }
+
+    // Ластик-кисть в духе Photoshop с регулируемым диаметром
+    if (tool === 'erase') {
+      const rPx = Math.max(8, (brushRadiusCm / 100) * scale);
+      ctx.save();
+      ctx.strokeStyle = eraseMode === 'room' ? 'rgba(229,91,91,0.9)' : 'rgba(122,199,255,0.9)';
+      ctx.fillStyle = eraseMode === 'room' ? 'rgba(229,91,91,0.16)' : 'rgba(122,199,255,0.14)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(mouseScr.x, mouseScr.y, rPx, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      if (brushStrokePts.length > 1) {
+        ctx.strokeStyle = 'rgba(229,91,91,0.65)';
+        ctx.lineWidth = rPx * 1.4;
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        const b0 = w2s(brushStrokePts[0].x, brushStrokePts[0].y);
+        ctx.moveTo(b0.x, b0.y);
+        for (let i = 1; i < brushStrokePts.length; i++) {
+          const bi = w2s(brushStrokePts[i].x, brushStrokePts[i].y);
+          ctx.lineTo(bi.x, bi.y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Кольцевой индикатор долгого удержания перед ручным вводом
+    if (longPressPos && longPressProgress > 0.04) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(longPressPos.x, longPressPos.y, 20, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.strokeStyle = '#e8a54b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(longPressPos.x, longPressPos.y, 20, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, longPressProgress));
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawGrid2D(W, H, scale) {
+    const minS = 0.5 * scale, majS = 1.0 * scale;
+    if (minS >= 10) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.035)'; ctx.lineWidth = 1; ctx.beginPath();
+      for (let x = (cam2D.x % minS + minS) % minS; x < W; x += minS) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+      for (let y = (cam2D.y % minS + minS) % minS; y < H; y += minS) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1; ctx.beginPath();
+    for (let x = (cam2D.x % majS + majS) % majS; x < W; x += majS) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+    for (let y = (cam2D.y % majS + majS) % majS; y < H; y += majS) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+  }
+
+  function drawRoom2D(r) {
+    const tl = w2s(r.x, r.y);
+    const br = w2s(r.x + r.w, r.y + r.d);
+    const rw = br.x - tl.x, rh = br.y - tl.y;
+
+    ctx.save();
+    ctx.fillStyle = r.color || '#242e40';
+    ctx.fillRect(tl.x, tl.y, rw, rh);
+
+    const isWholeRoomSel = selected && selected.kind === 'room' && selected.id === r.id;
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.strokeStyle = isWholeRoomSel ? '#f0c07a' : '#e8a54b';
+    ctx.lineWidth = isWholeRoomSel ? Math.max(3.5, 5 * cam2D.zoom) : Math.max(2.6, 3.8 * cam2D.zoom);
+    ctx.strokeRect(tl.x, tl.y, rw, rh);
+
+    getRoomSides(r).forEach(s => {
+      const p1 = w2s(s.x1, s.y1), p2 = w2s(s.x2, s.y2);
+      const isWallSel = selected && selected.kind === 'roomWall' && selected.roomId === r.id && selected.side === s.side;
+      if (isWallSel) {
+        ctx.strokeStyle = '#7ac7ff';
+        ctx.lineWidth = Math.max(4.5, 6.5 * cam2D.zoom);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+        ctx.fillStyle = '#7ac7ff';
+        ctx.beginPath(); ctx.arc(mx, my, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#0f1117'; ctx.lineWidth = 2; ctx.stroke();
+      }
+    });
+    ctx.restore();
+
+    if (rw > 34) {
+      drawLabel((tl.x + br.x) / 2, tl.y - 14, fmtLen(r.w), '#f0c07a');
+      drawLabel((tl.x + br.x) / 2, br.y + 14, fmtLen(r.w), '#f0c07a');
+    }
+    if (rh > 34) {
+      drawLabel(tl.x - 16, (tl.y + br.y) / 2, fmtLen(r.d), '#f0c07a', true);
+      drawLabel(br.x + 16, (tl.y + br.y) / 2, fmtLen(r.d), '#f0c07a', true);
+    }
+
+    if (rw > 42 && rh > 32) {
+      ctx.save();
+      ctx.font = `700 ${Math.max(11, Math.min(15, 13 * cam2D.zoom))}px Inter, sans-serif`;
+      ctx.fillStyle = '#f3eee4'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(r.name, (tl.x + br.x) / 2, (tl.y + br.y) / 2 - 9);
+      ctx.font = `600 ${Math.max(10, Math.min(13, 11.5 * cam2D.zoom))}px Inter, sans-serif`;
+      ctx.fillStyle = '#e8a54b';
+      ctx.fillText(`${(r.w * r.d).toFixed(2)} м²`, (tl.x + br.x) / 2, (tl.y + br.y) / 2 + 9);
+      ctx.restore();
+    }
+  }
+
+  function drawMepAndBeams2D() {
+    const scale = ppm();
+    ctx.save();
+    mepItems.forEach(item => {
+      if (item.kind === 'beam') {
+        const r = rooms.find(x => x.id === item.roomId);
+        if (!r) return;
+        const bw = Math.max(4, (item.wCm || 12) / 100 * scale);
+        ctx.fillStyle = item.mat === 'metal' ? 'rgba(140,160,185,0.28)' : (item.mat === 'concrete' ? 'rgba(130,130,130,0.28)' : 'rgba(180,120,65,0.28)');
+        ctx.strokeStyle = item.mat === 'metal' ? '#9bb0c9' : '#d49a5a';
+        ctx.lineWidth = 1.4;
+        for (let off = item.step; off < r.w - 0.1; off += item.step) {
+          const a = w2s(r.x + off, r.y);
+          const b = w2s(r.x + off, r.y + r.d);
+          ctx.fillRect(a.x - bw / 2, a.y, bw, b.y - a.y);
+          ctx.strokeRect(a.x - bw / 2, a.y, bw, b.y - a.y);
+        }
+        return;
+      }
+
+      const meta = MEP_META[item.mepType] || { color: '#7ac7ff', kind: 'line' };
+      const p1 = w2s(item.x1, item.y1), p2 = w2s(item.x2, item.y2);
+      ctx.strokeStyle = meta.color;
+      ctx.fillStyle = meta.color;
+
+      if (meta.kind === 'point') {
+        ctx.beginPath(); ctx.arc(p1.x, p1.y, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#0f1117'; ctx.lineWidth = 1.6; ctx.stroke();
+      } else {
+        ctx.lineWidth = 2.6;
+        ctx.setLineDash(item.mepType.startsWith('wire-') ? [6, 3] : []);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    });
+    ctx.restore();
+  }
+
+  function drawFurn2D(f) {
+    const tl = w2s(f.x, f.y), br = w2s(f.x + f.w, f.y + f.d);
+    const fw = br.x - tl.x, fd = br.y - tl.y;
+    const isSel = selected && selected.kind === 'furn' && selected.id === f.id;
+    ctx.save();
+    ctx.fillStyle = f.color || '#3b4d73';
+    rRect(tl.x, tl.y, fw, fd, 6); ctx.fill();
+    ctx.strokeStyle = isSel ? '#7ac7ff' : 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = isSel ? 2.2 : 1.2; ctx.stroke();
+    if (fw > 26 && fd > 18) {
+      ctx.fillStyle = '#fff';
+      ctx.font = `600 ${Math.max(9, Math.min(11, 10 * cam2D.zoom))}px Inter, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(f.label.replace(/^[^\s]+\s/, ''), (tl.x + br.x) / 2, (tl.y + br.y) / 2);
+    }
+    ctx.restore();
+  }
+
+  function drawElem2D(el) {
+    const seg = getElemSeg(el);
+    if (!seg) return;
+    const p1 = w2s(seg.x1, seg.y1), p2 = w2s(seg.x2, seg.y2);
+    const isSel = selected && selected.kind === 'elem' && selected.id === el.id;
+    const scale = ppm();
+
+    ctx.save();
+    ctx.strokeStyle = seg.room.color || '#242e40';
+    ctx.lineWidth = Math.max(4, 5.5 * cam2D.zoom);
+    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+
+    if (el.type === 'door') {
+      const len = el.w * scale, style = el.style || 'swing';
+      if (style === 'arch') {
+        ctx.strokeStyle = isSel ? '#7ac7ff' : '#f0c07a'; ctx.lineWidth = 2.5; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke(); ctx.setLineDash([]);
+      } else if (style === 'sliding') {
+        ctx.strokeStyle = isSel ? '#7ac7ff' : '#f0c07a'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      } else {
+        const swing = el.swing || 'in-left', isOut = swing.startsWith('out'), isRight = swing.endsWith('right');
+        const hinge = isRight ? p2 : p1;
+        let baseAng = (el.side === 'top' || el.side === 'bottom') ? (isRight ? Math.PI : 0) : (isRight ? -Math.PI / 2 : Math.PI / 2);
+        let dir = 1;
+        if (el.side === 'top') dir = (isOut ? -1 : 1) * (isRight ? -1 : 1);
+        if (el.side === 'bottom') dir = (isOut ? 1 : -1) * (isRight ? -1 : 1);
+        if (el.side === 'left') dir = (isOut ? 1 : -1) * (isRight ? 1 : -1);
+        if (el.side === 'right') dir = (isOut ? -1 : 1) * (isRight ? 1 : -1);
+        const openAng = baseAng + dir * (Math.PI / 2);
+
+        ctx.strokeStyle = isSel ? '#7ac7ff' : '#f0c07a'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(hinge.x, hinge.y);
+        ctx.lineTo(hinge.x + Math.cos(openAng) * len, hinge.y + Math.sin(openAng) * len); ctx.stroke();
+
+        ctx.strokeStyle = isSel ? 'rgba(122,199,255,0.65)' : 'rgba(240,192,122,0.45)';
+        ctx.lineWidth = 1.4; ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.arc(hinge.x, hinge.y, len, Math.min(baseAng, openAng), Math.max(baseAng, openAng));
+        ctx.stroke(); ctx.setLineDash([]);
+      }
+    } else {
+      ctx.strokeStyle = isSel ? '#ffffff' : '#7ac7ff'; ctx.lineWidth = Math.max(4.5, 6.5 * cam2D.zoom);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      ctx.strokeStyle = '#0f1117'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+    }
+
+    if (drag && drag.type === 'elem' && drag.elem.id === el.id) {
+      const wallLen = (el.side === 'top' || el.side === 'bottom') ? seg.room.w : seg.room.d;
+      const rightRem = Math.max(0, wallLen - el.pos - el.w);
+      drawLabel((p1.x + p2.x) / 2, (p1.y + p2.y) / 2 - 22, `${fmtLen(el.pos)} | ${fmtLen(rightRem)}`, '#7ac7ff');
+    }
+    ctx.restore();
+  }
+
+  function drawFreeWalls2D(wallArr) {
+    if (!wallArr.length) return;
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    wallArr.forEach(w => {
+      const p1 = w2s(w.x1, w.y1), p2 = w2s(w.x2, w.y2);
+      const isSel = selected && selected.kind === 'wall' && selected.id === w.id;
+      ctx.strokeStyle = isSel ? '#7ac7ff' : '#e8a54b';
+      ctx.lineWidth = Math.max(3.5, 5 * cam2D.zoom);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      if (isSel) {
+        ctx.fillStyle = '#7ac7ff';
+        ctx.beginPath(); ctx.arc((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, 7.5, 0, Math.PI * 2); ctx.fill();
+      }
+      drawLabel((p1.x + p2.x) / 2, (p1.y + p2.y) / 2 - 13, fmtLen(Math.hypot(w.x2 - w.x1, w.y2 - w.y1)), '#f0c07a');
+    });
+    ctx.restore();
+  }
+
+  function drawLabel(cx, cy, txt, color, vert = false) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (vert) ctx.rotate(-Math.PI / 2);
+    ctx.font = '700 11px Inter, sans-serif';
+    const tw = ctx.measureText(txt).width + 10;
+    ctx.fillStyle = 'rgba(13, 16, 23, 0.92)';
+    rRect(-tw / 2, -9, tw, 18, 5); ctx.fill();
+    ctx.strokeStyle = 'rgba(232, 165, 75, 0.5)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(txt, 0, 0);
+    ctx.restore();
+  }
+
+  function rRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  /* ===================== 3D ВИД И РЕАЛИСТИЧНЫЙ ДОМ С КРЫШЕЙ ===================== */
+  function proj3D(wx, wy, wz, cx, cy, center) {
+    const x = wx - center.x, y = wy - center.y;
+    const cosY = Math.cos(cam3D.yaw), sinY = Math.sin(cam3D.yaw);
+    const rx = x * cosY - y * sinY, ry = x * sinY + y * cosY;
+    const sc = 40 * cam3D.zoom;
+    return {
+      x: cx + cam3D.panX + rx * sc,
+      y: cy + cam3D.panY + ry * sc * Math.sin(cam3D.pitch) - wz * sc * Math.cos(cam3D.pitch),
+      zOrder: ry
+    };
+  }
+
+  function renderVolumeScene(W, H, realistic) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    rooms.forEach(r => { minX = Math.min(minX, r.x); minY = Math.min(minY, r.y); maxX = Math.max(maxX, r.x + r.w); maxY = Math.max(maxY, r.y + r.d); });
+    walls.forEach(w => { minX = Math.min(minX, w.x1, w.x2); minY = Math.min(minY, w.y1, w.y2); maxX = Math.max(maxX, w.x1, w.x2); maxY = Math.max(maxY, w.y1, w.y2); });
+    if (!isFinite(minX)) { minX = 0; minY = 0; maxX = 6; maxY = 6; }
+
+    const center = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+    const cx = W / 2, cy = H / 2 + 30;
+    const wallH = parseFloat(document.getElementById('wallHInput').value) || 2.7;
+
+    rooms.forEach(r => {
+      const p1 = proj3D(r.x, r.y, 0, cx, cy, center), p2 = proj3D(r.x + r.w, r.y, 0, cx, cy, center);
+      const p3 = proj3D(r.x + r.w, r.y + r.d, 0, cx, cy, center), p4 = proj3D(r.x, r.y + r.d, 0, cx, cy, center);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y); ctx.closePath();
+      ctx.fillStyle = realistic ? (r.floor === 'tile' ? '#36414d' : (r.floor === 'parquet' ? '#5c4128' : '#4e3b28')) : (r.color || '#242e40');
+      ctx.fill();
+      ctx.strokeStyle = realistic ? 'rgba(255,255,255,0.22)' : 'rgba(232,165,75,0.45)';
+      ctx.lineWidth = 1.4; ctx.stroke();
+    });
+
+    furns.forEach(f => drawVolumeBox(f.x, f.y, 0, f.w, f.d, f.h || 0.75, f.color || '#485878', cx, cy, center));
+
+    const wallList = [];
+    rooms.forEach(r => getRoomSides(r).forEach(s => {
+      const mid = proj3D((s.x1 + s.x2) / 2, (s.y1 + s.y2) / 2, wallH / 2, cx, cy, center);
+      wallList.push({ ...s, zOrder: mid.zOrder });
+    }));
+    walls.forEach(w => {
+      const mid = proj3D((w.x1 + w.x2) / 2, (w.y1 + w.y2) / 2, wallH / 2, cx, cy, center);
+      wallList.push({ x1: w.x1, y1: w.y1, x2: w.x2, y2: w.y2, zOrder: mid.zOrder });
+    });
+    wallList.sort((a, b) => a.zOrder - b.zOrder);
+
+    wallList.forEach(wf => {
+      const b1 = proj3D(wf.x1, wf.y1, 0, cx, cy, center), b2 = proj3D(wf.x2, wf.y2, 0, cx, cy, center);
+      const t2 = proj3D(wf.x2, wf.y2, wallH, cx, cy, center), t1 = proj3D(wf.x1, wf.y1, wallH, cx, cy, center);
+      const frontAlpha = roofVis === 'solid' && realistic ? 0.92 : (wf.zOrder > 0.25 ? 0.24 : 0.78);
+      ctx.beginPath(); ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.lineTo(t2.x, t2.y); ctx.lineTo(t1.x, t1.y); ctx.closePath();
+      ctx.fillStyle = realistic ? `rgba(226, 218, 204, ${frontAlpha * 0.55})` : `rgba(232, 165, 75, ${frontAlpha * 0.42})`;
+      ctx.strokeStyle = realistic ? `rgba(180, 162, 136, ${Math.min(0.95, frontAlpha + 0.25)})` : `rgba(240, 192, 122, ${Math.min(0.95, frontAlpha + 0.3)})`;
+      ctx.lineWidth = 1.6; ctx.fill(); ctx.stroke();
+    });
+
+    if (realistic && roofVis !== 'hidden') {
+      drawHouseRoof3D(minX, minY, maxX, maxY, wallH, cx, cy, center, roofVis === 'semi');
+    }
+    drawLabel(W / 2, 74, realistic ? 'Реалистичный вид: тяните для обзора' : '3D Интерьер: тяните для вращения', '#7ac7ff');
+  }
+
+  function drawHouseRoof3D(minX, minY, maxX, maxY, baseZ, cx, cy, center, semi) {
+    const pad = 0.25, x1 = minX - pad, y1 = minY - pad, x2 = maxX + pad, y2 = maxY + pad, my = (y1 + y2) / 2;
+    const ridgeH = baseZ + (roofStyle === 'flat' ? 0.22 : 1.55);
+    ctx.save(); ctx.globalAlpha = semi ? 0.42 : 0.94; ctx.fillStyle = '#8b3e2b'; ctx.strokeStyle = '#f0c07a'; ctx.lineWidth = 1.6;
+    if (roofStyle === 'flat') {
+      const a = proj3D(x1, y1, baseZ, cx, cy, center), b = proj3D(x2, y1, baseZ, cx, cy, center);
+      const ta = proj3D(x1, y1, ridgeH, cx, cy, center), tb = proj3D(x2, y1, ridgeH, cx, cy, center);
+      const tc = proj3D(x2, y2, ridgeH, cx, cy, center), td = proj3D(x1, y2, ridgeH, cx, cy, center);
+      ctx.beginPath(); ctx.moveTo(ta.x, ta.y); ctx.lineTo(tb.x, tb.y); ctx.lineTo(tc.x, tc.y); ctx.lineTo(td.x, td.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(tb.x, tb.y); ctx.lineTo(ta.x, ta.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else {
+      const e1 = proj3D(x1, y1, baseZ, cx, cy, center), e2 = proj3D(x2, y1, baseZ, cx, cy, center);
+      const e3 = proj3D(x2, y2, baseZ, cx, cy, center), e4 = proj3D(x1, y2, baseZ, cx, cy, center);
+      const k1 = proj3D(x1, my, ridgeH, cx, cy, center), k2 = proj3D(x2, my, ridgeH, cx, cy, center);
+      ctx.beginPath(); ctx.moveTo(e1.x, e1.y); ctx.lineTo(e2.x, e2.y); ctx.lineTo(k2.x, k2.y); ctx.lineTo(k1.x, k1.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(e4.x, e4.y); ctx.lineTo(e3.x, e3.y); ctx.lineTo(k2.x, k2.y); ctx.lineTo(k1.x, k1.y); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawVolumeBox(x, y, z, w, d, h, col, cx, cy, center) {
+    const b = [proj3D(x, y, z, cx, cy, center), proj3D(x + w, y, z, cx, cy, center), proj3D(x + w, y + d, z, cx, cy, center), proj3D(x, y + d, z, cx, cy, center)];
+    const t = [proj3D(x, y, z + h, cx, cy, center), proj3D(x + w, y, z + h, cx, cy, center), proj3D(x + w, y + d, z + h, cx, cy, center), proj3D(x, y + d, z + h, cx, cy, center)];
+    for (let i = 0; i < 4; i++) {
+      const nxt = (i + 1) % 4;
+      ctx.beginPath(); ctx.moveTo(b[i].x, b[i].y); ctx.lineTo(b[nxt].x, b[nxt].y); ctx.lineTo(t[nxt].x, t[nxt].y); ctx.lineTo(t[i].x, t[i].y); ctx.closePath();
+      ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 1; ctx.stroke();
+    }
+    ctx.beginPath(); t.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)); ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.stroke();
+  }
+
+  /* ===================== HIT TEST & ДОЛГОЕ УДЕРЖАНИЕ ===================== */
+  function hitRoomWall(wp) {
+    const tol = 18 / ppm();
+    for (let i = rooms.length - 1; i >= 0; i--) {
+      const r = rooms[i];
+      for (const s of getRoomSides(r)) {
+        if (ptSegDist(wp.x, wp.y, s.x1, s.y1, s.x2, s.y2) <= tol) {
+          return { kind: 'roomWall', room: r, side: s.side, horiz: s.horiz };
+        }
+      }
+    }
+    return null;
+  }
+
+  function hitElem(wp) {
+    const tol = 18 / ppm();
+    for (let i = elems.length - 1; i >= 0; i--) {
+      const seg = getElemSeg(elems[i]);
+      if (seg && ptSegDist(wp.x, wp.y, seg.x1, seg.y1, seg.x2, seg.y2) <= tol) return elems[i];
+    }
+    return null;
+  }
+
+  function hitFurn(wp) {
+    for (let i = furns.length - 1; i >= 0; i--) {
+      const f = furns[i];
+      if (inRect(wp, f.x, f.y, f.w, f.d)) return f;
+    }
+    return null;
+  }
+
+  function hitFreeWall(wp) {
+    const tol = 18 / ppm();
+    for (let i = walls.length - 1; i >= 0; i--) {
+      const w = walls[i];
+      if (ptSegDist(wp.x, wp.y, w.x1, w.y1, w.x2, w.y2) <= tol) return w;
+    }
+    return null;
+  }
+
+  function hitRoomInterior(wp) {
+    for (let i = rooms.length - 1; i >= 0; i--) {
+      const r = rooms[i];
+      if (inRect(wp, r.x, r.y, r.w, r.d)) return r;
+    }
+    return null;
+  }
+
+  function cancelLongPress() {
+    clearTimeout(longPressTimer);
+    cancelAnimationFrame(longPressRaf);
+    longPressTimer = null;
+    longPressRaf = null;
+    longPressProgress = 0;
+    longPressPos = null;
+  }
+
+  function armLongPress(sp, cb) {
+    cancelLongPress();
+    longPressPos = { x: sp.x, y: sp.y };
+    const t0 = performance.now();
+    const tick = (now) => {
+      if (!longPressPos) return;
+      longPressProgress = (now - t0) / longPressMs;
+      draw();
+      if (longPressProgress < 1) {
+        longPressRaf = requestAnimationFrame(tick);
+      }
+    };
+    longPressRaf = requestAnimationFrame(tick);
+
+    longPressTimer = setTimeout(() => {
+      drag = null;
+      cancelLongPress();
+      vib(25);
+      draw();
+      cb();
+    }, longPressMs);
+  }
+
+  function getScrPos(e) {
+    const r = cv.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  cv.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    cv.setPointerCapture(e.pointerId);
+    const sp = getScrPos(e);
+    activeTouches.set(e.pointerId, sp);
+
+    if (activeTouches.size === 2) {
+      cancelLongPress();
+      const pts = Array.from(activeTouches.values());
+      lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      lastPinchCenter = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      drag = null; sketchPts = [];
+      return;
+    }
+
+    pointerDownScreen = { ...sp };
+
+    if (viewMode !== '2d') {
+      panRef = { sx: sp.x, sy: sp.y, yaw: cam3D.yaw, pitch: cam3D.pitch };
+      return;
+    }
+
+    const wp = s2w(sp.x, sp.y);
+    mouseWld = { x: snap(wp.x), y: snap(wp.y) };
+
+    if (tool === 'pan' || e.button === 1) {
+      panRef = { sx: sp.x, sy: sp.y, cx: cam2D.x, cy: cam2D.y };
+      return;
+    }
+
+    if (tool === 'sketch') {
+      sketchPts = [wp]; draw(); return;
+    }
+
+    if (tool === 'wall') {
+      const prev = wallPts.length ? wallPts[wallPts.length - 1] : null;
+      const pt = snapWallPoint(wp, prev);
+      if (!wallPts.length) wallPts.push(pt);
+      else if (Math.hypot(pt.x - prev.x, pt.y - prev.y) >= 0.1) wallPts.push(pt);
+      mouseWld = pt; draw(); return;
+    }
+
+    if (tool === 'measure' || tool === 'calibrate') {
+      const pt = tool === 'measure' ? { x: snap(wp.x), y: snap(wp.y) } : wp;
+      if (measurePts.length === 0 || measurePts.length === 2) measurePts = [pt];
+      else if (measurePts.length === 1) {
+        measurePts.push(pt);
+        if (tool === 'calibrate' && bgPhoto) {
+          const pxLen = Math.hypot(measurePts[1].x - measurePts[0].x, measurePts[1].y - measurePts[0].y) / bgPhoto.mPerPx;
+          openModal({
+            title: '📏 Калибровка масштаба фото',
+            desc: 'Введите реальную длину выделенного отрезка в метрах:',
+            html: `<input type="number" id="mCalibMeters" value="4.0" step="0.1" min="0.2">`,
+            onOk: () => {
+              const mVal = parseFloat(document.getElementById('mCalibMeters').value);
+              if (mVal > 0.1 && pxLen > 4) { bgPhoto.mPerPx = mVal / pxLen; toast(`Масштаб: ${fmtLen(mVal)}`, 'ok'); }
+              measurePts = []; setTool('select'); draw();
+            }
+          });
+        }
+      }
+      draw(); return;
+    }
+
+    if (tool === 'erase') {
+      pushHistory();
+      erasing = true;
+      brushStrokePts = [wp];
+      eraseAtBrush(wp);
+      return;
+    }
+
+    const he = hitElem(wp);
+    if (he) {
+      pushHistory();
+      selected = { kind: 'elem', id: he.id };
+      drag = { type: 'elem', elem: he, startX: wp.x, startY: wp.y, origPos: he.pos };
+      armLongPress(sp, () => openOpeningModal(he));
+      updateFloatingBar(); updateLists(); draw(); return;
+    }
+
+    const hw = hitRoomWall(wp);
+    if (hw) {
+      pushHistory();
+      selected = { kind: 'roomWall', roomId: hw.room.id, side: hw.side };
+      drag = { type: 'roomWall', room: hw.room, side: hw.side, horiz: hw.horiz };
+      armLongPress(sp, () => openWallInspector({ kind: 'roomWall', room: hw.room, side: hw.side }));
+      updateFloatingBar(); updateLists(); syncMepWallSelect(); draw(); return;
+    }
+
+    const hf = hitFurn(wp);
+    if (hf) {
+      pushHistory();
+      selected = { kind: 'furn', id: hf.id };
+      drag = { type: 'furn', furn: hf, startX: wp.x, startY: wp.y, origX: hf.x, origY: hf.y };
+      armLongPress(sp, () => openFurnModal(hf));
+      updateFloatingBar(); updateLists(); draw(); return;
+    }
+
+    const hfw = hitFreeWall(wp);
+    if (hfw) {
+      pushHistory();
+      selected = { kind: 'wall', id: hfw.id };
+      drag = { type: 'freeWall', wall: hfw, startX: wp.x, startY: wp.y, ox1: hfw.x1, oy1: hfw.y1, ox2: hfw.x2, oy2: hfw.y2 };
+      armLongPress(sp, () => openWallInspector({ kind: 'wall', wall: hfw }));
+      updateFloatingBar(); updateLists(); syncMepWallSelect(); draw(); return;
+    }
+
+    const hr = hitRoomInterior(wp);
+    if (hr) {
+      pushHistory();
+      selected = { kind: 'room', id: hr.id };
+      drag = { type: 'room', room: hr, startX: wp.x, startY: wp.y, origX: hr.x, origY: hr.y };
+      armLongPress(sp, () => openRoomModal(hr));
+      updateFloatingBar(); updateLists(); draw(); return;
+    }
+
+    selected = null;
+    updateFloatingBar(); updateLists(); draw();
+  });
+
+  cv.addEventListener('pointermove', (e) => {
+    const sp = getScrPos(e);
+    mouseScr = sp;
+    if (activeTouches.has(e.pointerId)) activeTouches.set(e.pointerId, sp);
+
+    // Если палец/курсор сдвинулся хотя бы на 6px — сразу отменяем таймер долгого нажатия, чтобы перетаскивание шло свободно
+    if (Math.hypot(sp.x - pointerDownScreen.x, sp.y - pointerDownScreen.y) > 6) {
+      cancelLongPress();
+    }
+
+    if (activeTouches.size === 2) {
+      const pts = Array.from(activeTouches.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      if (viewMode !== '2d') {
+        if (lastPinchDist && dist > 10) cam3D.zoom = Math.max(0.35, Math.min(3.2, cam3D.zoom * (dist / lastPinchDist)));
+        if (lastPinchCenter) { cam3D.panX += mid.x - lastPinchCenter.x; cam3D.panY += mid.y - lastPinchCenter.y; }
+      } else {
+        if (lastPinchCenter) { cam2D.x += mid.x - lastPinchCenter.x; cam2D.y += mid.y - lastPinchCenter.y; }
+        if (lastPinchDist && dist > 10) zoom2D(dist / lastPinchDist, mid.x, mid.y);
+      }
+      lastPinchDist = dist; lastPinchCenter = mid;
+      draw(); return;
+    }
+
+    if (viewMode !== '2d' && panRef) {
+      cam3D.yaw = panRef.yaw + (sp.x - panRef.sx) * 0.008;
+      cam3D.pitch = Math.max(0.25, Math.min(1.35, panRef.pitch + (sp.y - panRef.sy) * 0.006));
+      draw(); return;
+    }
+
+    const wp = s2w(sp.x, sp.y);
+    if (tool === 'wall') {
+      const prev = wallPts.length ? wallPts[wallPts.length - 1] : null;
+      mouseWld = snapWallPoint(wp, prev);
+    } else {
+      activeSnapLock = null;
+      mouseWld = { x: snap(wp.x), y: snap(wp.y) };
+    }
+
+    if (panRef) {
+      cam2D.x = panRef.cx + (sp.x - panRef.sx);
+      cam2D.y = panRef.cy + (sp.y - panRef.sy);
+      draw(); return;
+    }
+
+    if (tool === 'sketch' && sketchPts.length > 0) {
+      const last = sketchPts[sketchPts.length - 1];
+      if (Math.hypot(wp.x - last.x, wp.y - last.y) > 0.06) { sketchPts.push(wp); draw(); }
+      return;
+    }
+
+    if (erasing) {
+      brushStrokePts.push(wp);
+      eraseAtBrush(wp);
+      draw();
+      return;
+    }
+
+    if (drag) {
+      if (drag.type === 'roomWall') {
+        moveSingleRoomWall(drag.room, drag.side, drag.horiz ? wp.y : wp.x);
+      } else if (drag.type === 'freeWall') {
+        const dx = snap(wp.x - drag.startX, gridStep), dy = snap(wp.y - drag.startY, gridStep);
+        drag.wall.x1 = r2(drag.ox1 + dx); drag.wall.y1 = r2(drag.oy1 + dy);
+        drag.wall.x2 = r2(drag.ox2 + dx); drag.wall.y2 = r2(drag.oy2 + dy);
+      } else if (drag.type === 'room') {
+        const sn = applyRoomSnap(drag.room, drag.origX + (wp.x - drag.startX), drag.origY + (wp.y - drag.startY));
+        drag.room.x = sn.x; drag.room.y = sn.y;
+      } else if (drag.type === 'elem') {
+        const el = drag.elem, r = rooms.find(x => x.id === el.roomId);
+        if (r) {
+          const isH = el.side === 'top' || el.side === 'bottom';
+          const delta = isH ? (wp.x - drag.startX) : (wp.y - drag.startY);
+          const maxL = isH ? r.w : r.d;
+          el.pos = r2(Math.max(0, Math.min(maxL - el.w, snap(drag.origPos + delta, 0.05))));
+        }
+      } else if (drag.type === 'furn') {
+        drag.furn.x = snap(drag.origX + (wp.x - drag.startX), 0.05);
+        drag.furn.y = snap(drag.origY + (wp.y - drag.startY), 0.05);
+      }
+      updateSummary();
+      draw();
+      return;
+    }
+
+    draw();
+  });
+
+  function onPointerFinish(e) {
+    cancelLongPress();
+    activeTouches.delete(e.pointerId);
+    if (activeTouches.size < 2) { lastPinchDist = null; lastPinchCenter = null; }
+
+    if (tool === 'sketch' && sketchPts.length > 0) {
+      const pts = [...sketchPts]; sketchPts = []; finishPenStroke(pts);
+    }
+
+    panRef = null; drag = null; erasing = false; brushStrokePts = [];
+    snapGuides = []; activeSnapLock = null;
+    saveStorage();
+    draw();
+  }
+
+  cv.addEventListener('pointerup', onPointerFinish);
+  cv.addEventListener('pointercancel', onPointerFinish);
+
+  cv.addEventListener('dblclick', (e) => {
+    if (tool === 'wall' && wallPts.length >= 2) {
+      pushHistory();
+      for (let i = 1; i < wallPts.length; i++) {
+        walls.push({ id: uid++, x1: wallPts[i - 1].x, y1: wallPts[i - 1].y, x2: wallPts[i].x, y2: wallPts[i].y, thick: 0.15 });
+      }
+      wallPts = []; activeSnapLock = null; snapGuides = [];
+      updateAll(); return;
+    }
+    const wp = s2w(getScrPos(e).x, getScrPos(e).y);
+    const hw = hitRoomWall(wp);
+    if (hw) { openWallInspector({ kind: 'roomWall', room: hw.room, side: hw.side }); return; }
+    const hfw = hitFreeWall(wp);
+    if (hfw) { openWallInspector({ kind: 'wall', wall: hfw }); return; }
+    const hr = hitRoomInterior(wp);
+    if (hr) openRoomModal(hr);
+  });
+
+  cv.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const sp = getScrPos(e);
+    if (viewMode !== '2d') {
+      cam3D.zoom = Math.max(0.35, Math.min(3.2, cam3D.zoom * (e.deltaY < 0 ? 1.1 : 0.9))); draw();
+    } else {
+      zoom2D(e.deltaY < 0 ? 1.12 : 0.89, sp.x, sp.y);
+    }
+  }, { passive: false });
+
+  function zoom2D(factor, sx, sy) {
+    const nz = Math.max(0.25, Math.min(4.0, cam2D.zoom * factor));
+    const ratio = nz / cam2D.zoom;
+    cam2D.x = sx - (sx - cam2D.x) * ratio;
+    cam2D.y = sy - (sy - cam2D.y) * ratio;
+    cam2D.zoom = nz;
+    document.getElementById('btnZoomReset').textContent = `${Math.round(cam2D.zoom * 100)}%`;
+    draw();
+  }
+
+  function fitToView() {
+    if (!rooms.length && !walls.length) {
+      cam2D = { x: 50, y: 80, zoom: 1.0 };
+      document.getElementById('btnZoomReset').textContent = '100%';
+      draw(); return;
+    }
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    rooms.forEach(r => { minX = Math.min(minX, r.x); minY = Math.min(minY, r.y); maxX = Math.max(maxX, r.x + r.w); maxY = Math.max(maxY, r.y + r.d); });
+    walls.forEach(w => { minX = Math.min(minX, w.x1, w.x2); minY = Math.min(minY, w.y1, w.y2); maxX = Math.max(maxX, w.x1, w.x2); maxY = Math.max(maxY, w.y1, w.y2); });
+    const pw = Math.max(2, maxX - minX), ph = Math.max(2, maxY - minY), pad = 64;
+    const availW = Math.max(120, cv.clientWidth - pad * 2), availH = Math.max(120, cv.clientHeight - pad * 2 - 70);
+    cam2D.zoom = Math.max(0.3, Math.min(2.2, Math.min(availW / (pw * BASE_PPM), availH / (ph * BASE_PPM))));
+    const sc = ppm();
+    cam2D.x = (cv.clientWidth - pw * sc) / 2 - minX * sc;
+    cam2D.y = (cv.clientHeight - ph * sc) / 2 - minY * sc - 10;
+    document.getElementById('btnZoomReset').textContent = `${Math.round(cam2D.zoom * 100)}%`;
+    draw();
+  }
+
+  function applyRoomSnap(r, px, py) {
+    snapGuides = [];
+    if (!magnetOn) return { x: snap(px), y: snap(py) };
+    const tol = 0.2;
+    let bx = snap(px), by = snap(py), minDx = tol, minDy = tol;
+    for (const o of rooms) {
+      if (o.id === r.id) continue;
+      for (const c of [{ t: o.x, off: 0 }, { t: o.x + o.w, off: 0 }, { t: o.x, off: -r.w }, { t: o.x + o.w, off: -r.w }]) {
+        const diff = Math.abs((px - c.off) - c.t);
+        if (diff < minDx) { minDx = diff; bx = r2(c.t + c.off); snapGuides = snapGuides.filter(g => g.type !== 'v'); snapGuides.push({ type: 'v', val: c.t }); }
+      }
+      for (const c of [{ t: o.y, off: 0 }, { t: o.y + o.d, off: 0 }, { t: o.y, off: -r.d }, { t: o.y + o.d, off: -r.d }]) {
+        const diff = Math.abs((py - c.off) - c.t);
+        if (diff < minDy) { minDy = diff; by = r2(c.t + c.off); snapGuides = snapGuides.filter(g => g.type !== 'h'); snapGuides.push({ type: 'h', val: c.t }); }
+      }
+    }
+    return { x: bx, y: by };
+  }
+
+  /* ===================== ЛАСТИК-КИСТЬ (ПО КУСОЧКАМ, ЭЛЕМЕНТАМ ИЛИ КОМНАТАМ) ===================== */
+  function eraseAtBrush(wp) {
+    const rad = Math.max(0.12, brushRadiusCm / 100);
+    let changed = false;
+
+    if (eraseMode === 'room') {
+      for (let i = rooms.length - 1; i >= 0; i--) {
+        if (inRect(wp, rooms[i].x, rooms[i].y, rooms[i].w, rooms[i].d)) {
+          const rid = rooms[i].id;
+          rooms.splice(i, 1);
+          elems = elems.filter(el => el.roomId !== rid);
+          mepItems = mepItems.filter(m => m.roomId !== rid);
+          if (selected && (selected.id === rid || selected.roomId === rid)) selected = null;
+          changed = true;
+          break;
+        }
+      }
+      if (changed) { vib(12); updateAll(); }
+      return;
+    }
+
+    // Покусочное укорачивание / разрезание свободных стен под кистью ластика
+    const nextWalls = [];
+    for (const w of walls) {
+      const len = Math.hypot(w.x2 - w.x1, w.y2 - w.y1);
+      if (len < 0.05) continue;
+      const pr = projectOnSeg(wp.x, wp.y, w.x1, w.y1, w.x2, w.y2);
+      const d = Math.hypot(wp.x - pr.x, wp.y - pr.y);
+      if (d <= rad && eraseMode === 'piecewise') {
+        const cutHalf = Math.min(len * 0.45, rad * 0.85);
+        const distStart = Math.hypot(pr.x - w.x1, pr.y - w.y1);
+        const distEnd = Math.hypot(w.x2 - pr.x, w.y2 - pr.y);
+        const ux = (w.x2 - w.x1) / len, uy = (w.y2 - w.y1) / len;
+        changed = true;
+        if (distStart - cutHalf >= 0.25) {
+          const ex = r2(pr.x - ux * cutHalf), ey = r2(pr.y - uy * cutHalf);
+          nextWalls.push({ ...w, id: uid++, x2: ex, y2: ey });
+        }
+        if (distEnd - cutHalf >= 0.25) {
+          const sx = r2(pr.x + ux * cutHalf), sy = r2(pr.y + uy * cutHalf);
+          nextWalls.push({ ...w, id: uid++, x1: sx, y1: sy });
+        }
+      } else if (d <= rad && eraseMode === 'elements') {
+        changed = true;
+      } else {
+        nextWalls.push(w);
+      }
+    }
+    walls = nextWalls;
+
+    // Стирание линий сетей/точек в радиусе кисти
+    const prevMep = mepItems.length;
+    mepItems = mepItems.filter(m => {
+      if (m.kind === 'beam') return true;
+      return ptSegDist(wp.x, wp.y, m.x1, m.y1, m.x2, m.y2) > rad;
+    });
+    if (mepItems.length !== prevMep) changed = true;
+
+    // Стирание проёмов и мебели в радиусе кисти
+    const prevE = elems.length;
+    elems = elems.filter(el => {
+      const seg = getElemSeg(el);
+      return !(seg && ptSegDist(wp.x, wp.y, seg.x1, seg.y1, seg.x2, seg.y2) <= rad);
+    });
+    if (elems.length !== prevE) changed = true;
+
+    const prevF = furns.length;
+    furns = furns.filter(f => !inRect(wp, f.x, f.y, f.w, f.d));
+    if (furns.length !== prevF) changed = true;
+
+    if (changed) { vib(6); updateAll(); }
+  }
+
+  /* ===================== ПЛАВАЮЩАЯ ПАНЕЛЬ ДЕЙСТВИЙ ===================== */
+  function updateFloatingBar() {
+    const bar = document.getElementById('floatingBar');
+    if (!selected || viewMode !== '2d') {
+      bar.classList.remove('visible'); bar.innerHTML = ''; return;
+    }
+    bar.classList.add('visible');
+
+    if (selected.kind === 'roomWall') {
+      const r = rooms.find(x => x.id === selected.roomId);
+      if (!r) return;
+      const len = (selected.side === 'top' || selected.side === 'bottom') ? r.w : r.d;
+      bar.innerHTML = `
+        <button id="fbWallLen">📏 ${fmtLen(len)}</button>
+        <button id="fbAddDoor">+ 🚪 Дверь</button>
+        <button id="fbAddWin">+ 🪟 Окно</button>
+        <button id="fbWallMep">⚡ Сети</button>
+      `;
+      document.getElementById('fbWallLen').onclick = () => openWallInspector({ kind: 'roomWall', room: r, side: selected.side });
+      document.getElementById('fbAddDoor').onclick = () => quickInsertOpening(r, selected.side, 'door');
+      document.getElementById('fbAddWin').onclick = () => quickInsertOpening(r, selected.side, 'window');
+      document.getElementById('fbWallMep').onclick = () => openPaneTab('pMep', true);
+    } else if (selected.kind === 'room') {
+      const r = rooms.find(x => x.id === selected.id);
+      if (!r) return;
+      bar.innerHTML = `
+        <button id="fbRoomSize">📐 ${fmtLen(r.w)}×${fmtLen(r.d)}</button>
+        <button id="fbRoomRot">🔄 90°</button>
+        <button id="fbRoomRender">🖼 Рендер</button>
+        <button class="danger" id="fbDel">🗑</button>
+      `;
+      document.getElementById('fbRoomSize').onclick = () => openRoomModal(r);
+      document.getElementById('fbRoomRot').onclick = () => { pushHistory(); const t = r.w; r.w = r.d; r.d = t; updateAll(); };
+      document.getElementById('fbRoomRender').onclick = openRenderStudioModal;
+      document.getElementById('fbDel').onclick = deleteSelectedObj;
+    } else if (selected.kind === 'elem') {
+      const el = elems.find(x => x.id === selected.id);
+      if (!el) return;
+      bar.innerHTML = `
+        <button id="fbElEdit">⚙️ Настроить</button>
+        ${el.type === 'door' ? `<button id="fbElSwing">↪ Открывание</button>` : `<button id="fbWinH">↕ ${el.winH || 1.4}м · отк. ${fmtLen(2 * (el.winH || 1.4) + el.w)}</button>`}
+        <button id="fbElSide">🔁 Стена</button>
+        <button class="danger" id="fbDel">🗑</button>
+      `;
+      document.getElementById('fbElEdit').onclick = () => openOpeningModal(el);
+      if (document.getElementById('fbElSwing')) {
+        document.getElementById('fbElSwing').onclick = () => {
+          const order = ['in-left', 'in-right', 'out-left', 'out-right'];
+          pushHistory(); el.swing = order[(order.indexOf(el.swing || 'in-left') + 1) % order.length]; updateAll();
+        };
+      }
+      if (document.getElementById('fbWinH')) document.getElementById('fbWinH').onclick = () => openOpeningModal(el);
+      document.getElementById('fbElSide').onclick = () => {
+        const sides = ['top', 'right', 'bottom', 'left'], r = rooms.find(x => x.id === el.roomId);
+        if (!r) return;
+        pushHistory(); el.side = sides[(sides.indexOf(el.side) + 1) % sides.length];
+        const maxL = (el.side === 'top' || el.side === 'bottom') ? r.w : r.d;
+        el.w = Math.min(el.w, maxL); el.pos = Math.max(0, Math.min(el.pos, maxL - el.w)); updateAll();
+      };
+      document.getElementById('fbDel').onclick = deleteSelectedObj;
+    } else if (selected.kind === 'furn') {
+      const f = furns.find(x => x.id === selected.id);
+      if (!f) return;
+      bar.innerHTML = `
+        <button id="fbFRot">🔄 90°</button>
+        <button id="fbFSize">📐 ${fmtLen(f.w)}×${fmtLen(f.d)}</button>
+        <button class="danger" id="fbDel">🗑</button>
+      `;
+      document.getElementById('fbFRot').onclick = () => { pushHistory(); const t = f.w; f.w = f.d; f.d = t; updateAll(); };
+      document.getElementById('fbFSize').onclick = () => openFurnModal(f);
+      document.getElementById('fbDel').onclick = deleteSelectedObj;
+    } else if (selected.kind === 'wall') {
+      const w = walls.find(x => x.id === selected.id);
+      if (!w) return;
+      bar.innerHTML = `
+        <button id="fbWLen">📏 ${fmtLen(Math.hypot(w.x2 - w.x1, w.y2 - w.y1))}</button>
+        <button class="danger" id="fbDel">🗑 Удалить</button>
+      `;
+      document.getElementById('fbWLen').onclick = () => openWallInspector({ kind: 'wall', wall: w });
+      document.getElementById('fbDel').onclick = deleteSelectedObj;
+    }
+  }
+
+  function openRoomModal(r) {
+    openModal({
+      title: `🏠 ${r.name}`,
+      desc: 'Измените название, размеры и покрытие пола:',
+      html: `
+        <label>Название</label>
+        <input type="text" id="mrName" value="${r.name}" style="margin-bottom:8px">
+        <div class="r2">
+          <div><label>Ширина (м)</label><input type="number" id="mrW" value="${r.w}" step="0.05" min="0.5"></div>
+          <div><label>Длина (м)</label><input type="number" id="mrD" value="${r.d}" step="0.05" min="0.5"></div>
+        </div>
+        <label>Покрытие пола</label>
+        <select id="mrFloor">
+          <option value="laminate" ${r.floor === 'laminate' ? 'selected' : ''}>Ламинат</option>
+          <option value="parquet" ${r.floor === 'parquet' ? 'selected' : ''}>Паркет</option>
+          <option value="tile" ${r.floor === 'tile' ? 'selected' : ''}>Керамогранит / Плитка</option>
+        </select>
+      `,
+      onOk: () => {
+        pushHistory();
+        r.name = document.getElementById('mrName').value.trim() || r.name;
+        r.w = Math.max(0.5, r2(parseFloat(document.getElementById('mrW').value) || r.w));
+        r.d = Math.max(0.5, r2(parseFloat(document.getElementById('mrD').value) || r.d));
+        r.floor = document.getElementById('mrFloor').value;
+        updateAll();
+      }
+    });
+  }
+
+  function openOpeningModal(el) {
+    const r = rooms.find(x => x.id === el.roomId);
+    const maxL = r ? ((el.side === 'top' || el.side === 'bottom') ? r.w : r.d) : 3;
+    const defRevCm = Math.round(((parseFloat(document.getElementById('revealDepthCm')?.value) || 25)));
+    openModal({
+      title: el.type === 'door' ? '🚪 Настройка двери' : '🪟 Настройка окна, откосов и подоконника',
+      desc: 'Задайте ширину, высоту окна и глубину откосов для расчёта погонажа и площади:',
+      html: `
+        <div class="r2">
+          <div><label>Ширина (м)</label><input type="number" id="moW" value="${el.w}" step="0.05" min="0.35"></div>
+          <div><label>Отступ от края (м)</label><input type="number" id="moPos" value="${el.pos}" step="0.05" min="0"></div>
+        </div>
+        ${el.type === 'window' ? `
+          <div class="r3">
+            <div><label>Высота окна (м)</label><input type="number" id="moWinH" value="${el.winH || 1.4}" step="0.05" min="0.3"></div>
+            <div><label>Подоконник от пола (м)</label><input type="number" id="moSill" value="${el.sill || 0.9}" step="0.05" min="0"></div>
+            <div><label>Глубина откоса (см)</label><input type="number" id="moRevCm" value="${el.revealDepth ? Math.round(el.revealDepth * 100) : defRevCm}" step="1" min="5" max="80"></div>
+          </div>
+          <div style="font-size:11px;color:var(--cyan);margin-top:4px">
+            Откосы (2×В+Ш): ${fmtLen(2 * (el.winH || 1.4) + el.w)} · Подоконник (+10 см): ${fmtLen(el.w + 0.10)}
+          </div>
+        ` : `
+          <div class="r2">
+            <div>
+              <label>Открывание</label>
+              <select id="moSwing">
+                <option value="in-left" ${el.swing === 'in-left' ? 'selected' : ''}>Внутрь-влево</option>
+                <option value="in-right" ${el.swing === 'in-right' ? 'selected' : ''}>Внутрь-вправо</option>
+                <option value="out-left" ${el.swing === 'out-left' ? 'selected' : ''}>Наружу-влево</option>
+                <option value="out-right" ${el.swing === 'out-right' ? 'selected' : ''}>Наружу-вправо</option>
+              </select>
+            </div>
+            <div>
+              <label>Тип двери</label>
+              <select id="moStyle">
+                <option value="swing" ${el.style === 'swing' ? 'selected' : ''}>Распашная</option>
+                <option value="sliding" ${el.style === 'sliding' ? 'selected' : ''}>Раздвижная</option>
+                <option value="double" ${el.style === 'double' ? 'selected' : ''}>Двойная</option>
+                <option value="arch" ${el.style === 'arch' ? 'selected' : ''}>Арка</option>
+              </select>
+            </div>
+          </div>
+        `}
+      `,
+      onOk: () => {
+        pushHistory();
+        el.w = Math.min(maxL, Math.max(0.35, r2(parseFloat(document.getElementById('moW').value) || el.w)));
+        el.pos = Math.max(0, Math.min(maxL - el.w, r2(parseFloat(document.getElementById('moPos').value) || 0)));
+        if (el.type === 'door') {
+          if (document.getElementById('moSwing')) el.swing = document.getElementById('moSwing').value;
+          if (document.getElementById('moStyle')) el.style = document.getElementById('moStyle').value;
+        } else {
+          if (document.getElementById('moWinH')) el.winH = Math.max(0.3, r2(parseFloat(document.getElementById('moWinH').value) || 1.4));
+          if (document.getElementById('moSill')) el.sill = Math.max(0, r2(parseFloat(document.getElementById('moSill').value) || 0.9));
+          if (document.getElementById('moRevCm')) el.revealDepth = Math.max(0.03, (parseFloat(document.getElementById('moRevCm').value) || defRevCm) / 100);
+        }
+        updateAll();
+        toast('Параметры проёма обновлены', 'ok');
+      }
+    });
+  }
+
+  function openFurnModal(f) {
+    openModal({
+      title: f.label,
+      desc: 'Измените габариты объекта (в метрах):',
+      html: `
+        <div class="r2">
+          <div><label>Ширина (м)</label><input type="number" id="mfW" value="${f.w}" step="0.05" min="0.2"></div>
+          <div><label>Глубина (м)</label><input type="number" id="mfD" value="${f.d}" step="0.05" min="0.2"></div>
+        </div>
+      `,
+      onOk: () => {
+        pushHistory();
+        f.w = Math.max(0.2, r2(parseFloat(document.getElementById('mfW').value) || f.w));
+        f.d = Math.max(0.2, r2(parseFloat(document.getElementById('mfD').value) || f.d));
+        updateAll();
+      }
+    });
+  }
+
+  function deleteSelectedObj() {
+    if (!selected) return;
+    pushHistory();
+    if (selected.kind === 'room') {
+      rooms = rooms.filter(r => r.id !== selected.id);
+      elems = elems.filter(e => e.roomId !== selected.id);
+      mepItems = mepItems.filter(m => m.roomId !== selected.id);
+    } else if (selected.kind === 'roomWall') {
+      const r = rooms.find(x => x.id === selected.roomId);
+      if (r) {
+        const s = getRoomSides(r).find(x => x.side === selected.side);
+        if (s) walls.push({ id: uid++, x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2, thick: 0.15 });
+      }
+    } else if (selected.kind === 'elem') {
+      elems = elems.filter(e => e.id !== selected.id);
+    } else if (selected.kind === 'furn') {
+      furns = furns.filter(f => f.id !== selected.id);
+    } else if (selected.kind === 'wall') {
+      walls = walls.filter(w => w.id !== selected.id);
+    }
+    selected = null;
+    vib(12);
+    updateAll();
+  }
+
+  /* ===================== ПЕРЕКЛЮЧЕНИЕ ИНСТРУМЕНТОВ И ВИДОВ ===================== */
+  function setTool(t) {
+    tool = t;
+    sketchPts = []; wallPts = []; measurePts = []; brushStrokePts = [];
+    activeSnapLock = null; snapGuides = []; cancelLongPress();
+    if (viewMode !== '2d') setViewMode('2d');
+    const map = { select: 'dSelect', sketch: 'dSketch', wall: 'dWall', measure: 'dMeasure', pan: 'dPan', erase: 'dErase' };
+    Object.entries(map).forEach(([k, id]) => document.getElementById(id).classList.toggle('active', k === t));
+    updateFloatingBar();
+    draw();
+  }
+
+  function setViewMode(m) {
+    viewMode = m;
+    document.getElementById('d3D').classList.toggle('active', m === '3d');
+    document.getElementById('dReal').classList.toggle('active', m === 'realistic');
+    document.getElementById('roofBar').classList.toggle('visible', m === 'realistic');
+    if (m !== '2d') {
+      document.querySelectorAll('#dock .dock-btn:not(.v3d):not(.vreal)').forEach(b => b.classList.remove('active'));
+    } else {
+      document.getElementById('dSelect').classList.toggle('active', tool === 'select');
+    }
+    updateFloatingBar();
+    draw();
+  }
+
+  document.getElementById('dSelect').onclick = () => setTool('select');
+  document.getElementById('dSketch').onclick = () => setTool('sketch');
+  document.getElementById('dWall').onclick = () => setTool('wall');
+  document.getElementById('dMeasure').onclick = () => setTool('measure');
+  document.getElementById('dPan').onclick = () => setTool('pan');
+  document.getElementById('dErase').onclick = () => setTool('erase');
+  document.getElementById('d3D').onclick = () => setViewMode(viewMode === '3d' ? '2d' : '3d');
+  document.getElementById('dReal').onclick = openRenderStudioModal;
+  document.getElementById('btnRenderStudio').onclick = openRenderStudioModal;
+
+  document.getElementById('selRoofStyle').onchange = (e) => { roofStyle = e.target.value; saveStorage(); draw(); };
+  ['roofVisBtn', 'roofShowBtn', 'roofHideBtn'].forEach(id => {
+    document.getElementById(id).onclick = (e) => {
+      roofVis = e.currentTarget.dataset.vis;
+      ['roofVisBtn', 'roofShowBtn', 'roofHideBtn'].forEach(x => document.getElementById(x).classList.remove('active'));
+      e.currentTarget.classList.add('active');
+      draw();
+    };
+  });
+
+  /* ===================== СПИСКИ, СВОДКА И РАЗВОДКА СЕТЕЙ/БАЛОК ===================== */
+  function updateAll() {
+    updateFloatingBar();
+    updateLists();
+    syncMepWallSelect();
+    updateSummary();
+    saveStorage();
+    draw();
+  }
+
+  function syncMepWallSelect() {
+    const sel = document.getElementById('mepTargetWall');
+    const banner = document.getElementById('activeWallBanner');
+    if (!sel) return;
+    const allW = getAllSelectableWalls();
+    const prev = sel.value;
+    sel.innerHTML = '';
+    allW.forEach(w => {
+      const o = document.createElement('option');
+      o.value = w.key;
+      o.textContent = w.label;
+      sel.appendChild(o);
+    });
+
+    if (selected && selected.kind === 'roomWall') {
+      const k = `rw:${selected.roomId}:${selected.side}`;
+      if (allW.some(x => x.key === k)) sel.value = k;
+    } else if (selected && selected.kind === 'wall') {
+      const k = `fw:${selected.id}`;
+      if (allW.some(x => x.key === k)) sel.value = k;
+    } else if (prev && allW.some(x => x.key === prev)) {
+      sel.value = prev;
+    }
+
+    const cur = allW.find(x => x.key === sel.value) || allW[0];
+    if (banner) banner.textContent = cur ? `Стена: ${cur.label}` : 'Добавьте комнату или стену';
+  }
+
+  document.getElementById('mepTargetWall')?.addEventListener('change', syncMepWallSelect);
+  document.getElementById('btnPickWallPrompt')?.addEventListener('click', () => {
+    if (window.innerWidth <= 900) setDrawerState('collapsed');
+    setTool('select');
+    toast('Нажмите на нужную стену на плане');
+  });
+
+  document.getElementById('btnAddMepToWall').onclick = () => {
+    const allW = getAllSelectableWalls();
+    const selKey = document.getElementById('mepTargetWall').value;
+    const wObj = allW.find(x => x.key === selKey) || allW[0];
+    if (!wObj || wObj.len < 0.05) { toast('Сначала выберите или добавьте стену', 'err'); return; }
+
+    const mepType = document.getElementById('mepType').value;
+    const meta = MEP_META[mepType];
+    const startOff = Math.max(0, parseFloat(document.getElementById('mepStart').value) || 0);
+    const traceLen = Math.max(0.1, parseFloat(document.getElementById('mepLen').value) || 1.0);
+    const hVal = parseFloat(document.getElementById('mepHeight').value) || 0.3;
+
+    const ang = Math.atan2(wObj.y2 - wObj.y1, wObj.x2 - wObj.x1);
+    const ux = Math.cos(ang), uy = Math.sin(ang);
+    const d1 = Math.min(wObj.len, startOff);
+    const d2 = meta.kind === 'point' ? d1 : Math.min(wObj.len, startOff + traceLen);
+
+    pushHistory();
+    mepItems.push({
+      id: uid++,
+      kind: meta.kind,
+      mepType,
+      label: meta.label,
+      wallKey: wObj.key,
+      heightM: hVal,
+      lenM: meta.kind === 'point' ? 0 : Math.max(0.05, r2(d2 - d1)),
+      x1: r2(wObj.x1 + ux * d1),
+      y1: r2(wObj.y1 + uy * d1),
+      x2: r2(wObj.x1 + ux * d2),
+      y2: r2(wObj.y1 + uy * d2)
+    });
+    updateAll();
+    toast(`${meta.label} нанесено на стену`, 'ok');
+  };
+
+  document.getElementById('btnAddBeams').onclick = () => {
+    const targetRoom = (selected && selected.kind === 'room' && rooms.find(r => r.id === selected.id))
+      || (selected && selected.roomId && rooms.find(r => r.id === selected.roomId))
+      || rooms[0];
+    if (!targetRoom) { toast('Добавьте помещение для балок', 'err'); return; }
+
+    pushHistory();
+    mepItems.push({
+      id: uid++,
+      kind: 'beam',
+      scope: document.getElementById('beamScope').value,
+      mat: document.getElementById('beamMat').value,
+      step: Math.max(0.3, parseFloat(document.getElementById('beamStep').value) || 0.8),
+      wCm: Math.max(4, parseFloat(document.getElementById('beamW').value) || 12),
+      hCm: Math.max(4, parseFloat(document.getElementById('beamH').value) || 18),
+      roomId: targetRoom.id,
+      label: `🪵 Балки (${targetRoom.name})`
+    });
+    updateAll();
+    toast(`Балки добавлены в «${targetRoom.name}»`, 'ok');
+  };
+
+  function updateSummary() {
+    const m = computeSummaryMetrics();
+    const pFloor = parseFloat(document.getElementById('pFloor')?.value) || 0;
+    const pWall = parseFloat(document.getElementById('pWall')?.value) || 0;
+
+    document.getElementById('hudArea').textContent = `${m.totalFloor.toFixed(2)} м²`;
+    document.getElementById('hudNetWalls').textContent = `${m.totalNetWalls.toFixed(2)} м²`;
+    document.getElementById('hudReveals').textContent = `${m.totalRevealLinear.toFixed(2)} м.п.`;
+
+    document.getElementById('sFloorArea').textContent = `${m.totalFloor.toFixed(2)} м²`;
+    document.getElementById('sFloorSub').textContent = `помещений: ${rooms.length}`;
+
+    document.getElementById('sCeilingArea').textContent = `${m.totalCeiling.toFixed(2)} м²`;
+    document.getElementById('sCeilingSub').textContent = `высота H = ${m.wallH.toFixed(2)} м`;
+
+    document.getElementById('sWallNetArea').textContent = `${m.totalNetWalls.toFixed(2)} м²`;
+    document.getElementById('sWallGrossSub').textContent = `грязная: ${m.totalGrossWalls.toFixed(2)} м²`;
+
+    document.getElementById('sDeductedArea').textContent = `−${m.totalDeductedWalls.toFixed(2)} м²`;
+    document.getElementById('sWinOnlySub').textContent = `окна: ${m.totalWinArea.toFixed(2)} м² · двери: ${m.totalDoorArea.toFixed(2)} м²`;
+
+    document.getElementById('sRevealLinear').textContent = `${m.totalRevealLinear.toFixed(2)} м.п.`;
+    document.getElementById('sRevealAreaSub').textContent = `площадь: ${m.totalRevealArea.toFixed(2)} м² · гл. ${(m.defaultRevealDepth * 100).toFixed(0)} см`;
+
+    document.getElementById('sSillLinear').textContent = `${m.totalSillLinear.toFixed(2)} м.п.`;
+    document.getElementById('sSillAreaSub').textContent = `площадь: ${m.totalSillArea.toFixed(2)} м² (+${(m.sillExtend * 100).toFixed(0)} см)`;
+
+    document.getElementById('sFloorSkirting').textContent = `${m.totalFloorSkirtLen.toFixed(2)} м.п.`;
+    document.getElementById('sFloorSkirtArea').textContent = `лента: ${m.totalFloorSkirtArea.toFixed(2)} м²`;
+
+    document.getElementById('sCeilingSkirting').textContent = `${m.totalCeilingSkirtLen.toFixed(2)} м.п.`;
+    document.getElementById('sCeilingSkirtSub').textContent = `галтель по периметру`;
+
+    const brkEl = document.getElementById('roomBreakdownList');
+    if (brkEl) {
+      brkEl.innerHTML = m.perRoom.length ? '' : '<div style="font-size:11px;color:var(--text-muted)">Добавьте помещение для расчёта по комнатам</div>';
+      m.perRoom.forEach(rm => {
+        const card = document.createElement('div');
+        card.className = 'room-brk';
+        card.innerHTML = `
+          <div class="room-brk-head"><span>${rm.name}</span><span>Пол/Пот.: ${rm.floorArea.toFixed(2)} м²</span></div>
+          <div class="room-brk-grid">
+            <span>Стены (чист.): <strong>${rm.netWalls.toFixed(2)} м²</strong></span>
+            <span>Окна: <strong>−${rm.winArea.toFixed(2)} м²</strong></span>
+            <span>Откосы: <strong>${rm.revealLen.toFixed(2)} м.п.</strong></span>
+            <span>Подоконники: <strong>${rm.sillLen.toFixed(2)} м.п.</strong></span>
+            <span>Плинтус пола: <strong>${rm.floorSkirtLen.toFixed(2)} м.п.</strong></span>
+            <span>Галтель пот.: <strong>${rm.ceilingSkirtLen.toFixed(2)} м.п.</strong></span>
+          </div>
+        `;
+        brkEl.appendChild(card);
+      });
+    }
+
+    const costEl = document.getElementById('eCost');
+    if (costEl) {
+      costEl.textContent = `${Math.round(m.totalFloor * pFloor + m.totalNetWalls * pWall).toLocaleString('ru-RU')} ₽`;
+    }
+  }
+
+  function updateLists() {
+    document.getElementById('cRooms').textContent = rooms.length;
+    document.getElementById('cWalls').textContent = walls.length;
+    document.getElementById('cOpen').textContent = elems.length;
+    document.getElementById('cFurn').textContent = furns.length;
+    document.getElementById('cMep').textContent = mepItems.length;
+
+    const lr = document.getElementById('listRooms');
+    lr.innerHTML = rooms.length ? '' : '<div style="font-size:11px;color:var(--text-muted)">Нет помещений</div>';
+    rooms.forEach(r => {
+      const div = document.createElement('div');
+      div.className = 'list-card' + (selected && selected.kind === 'room' && selected.id === r.id ? ' sel' : '');
+      div.innerHTML = `<span><strong>${r.name}</strong> <span style="color:var(--text-muted)">${fmtLen(r.w)}×${fmtLen(r.d)}</span></span><strong style="color:var(--accent)">${(r.w * r.d).toFixed(1)} м²</strong>`;
+      div.onclick = () => { selected = { kind: 'room', id: r.id }; updateAll(); };
+      lr.appendChild(div);
+    });
+
+    const lw = document.getElementById('listWalls');
+    lw.innerHTML = walls.length ? '' : '<div style="font-size:11px;color:var(--text-muted)">Нет свободных стен</div>';
+    walls.forEach(w => {
+      const div = document.createElement('div');
+      div.className = 'list-card' + (selected && selected.kind === 'wall' && selected.id === w.id ? ' sel' : '');
+      div.innerHTML = `<span>🧱 Стена · ${fmtLen(Math.hypot(w.x2 - w.x1, w.y2 - w.y1))}</span><button class="danger" style="min-height:30px;min-width:30px;padding:0">✕</button>`;
+      div.onclick = (e) => {
+        if (e.target.tagName === 'BUTTON') {
+          pushHistory(); walls = walls.filter(x => x.id !== w.id);
+          if (selected && selected.id === w.id) selected = null; updateAll();
+        } else { selected = { kind: 'wall', id: w.id }; updateAll(); }
+      };
+      lw.appendChild(div);
+    });
+
+    const selR = document.getElementById('oRoom');
+    const prevR = selR.value;
+    selR.innerHTML = '';
+    rooms.forEach(r => { const o = document.createElement('option'); o.value = r.id; o.textContent = r.name; selR.appendChild(o); });
+    if (prevR && rooms.some(r => r.id === parseInt(prevR))) selR.value = prevR;
+
+    const lo = document.getElementById('listOpen');
+    lo.innerHTML = elems.length ? '' : '<div style="font-size:11px;color:var(--text-muted)">Нет дверей и окон</div>';
+    elems.forEach(el => {
+      const r = rooms.find(x => x.id === el.roomId);
+      const revTxt = el.type === 'window' ? ` · отк. ${fmtLen(2 * (el.winH || 1.4) + el.w)}` : ` · ${fmtLen(el.w)}`;
+      const div = document.createElement('div');
+      div.className = 'list-card' + (selected && selected.kind === 'elem' && selected.id === el.id ? ' sel' : '');
+      div.innerHTML = `<span>${el.type === 'door' ? '🚪' : '🪟'} ${r ? r.name : 'Стена'}${revTxt}</span><button class="danger" style="min-height:30px;min-width:30px;padding:0">✕</button>`;
+      div.onclick = (e) => {
+        if (e.target.tagName === 'BUTTON') {
+          pushHistory(); elems = elems.filter(x => x.id !== el.id);
+          if (selected && selected.id === el.id) selected = null; updateAll();
+        } else { selected = { kind: 'elem', id: el.id }; updateAll(); }
+      };
+      lo.appendChild(div);
+    });
+
+    const lm = document.getElementById('listMep');
+    if (lm) {
+      lm.innerHTML = mepItems.length ? '' : '<div style="font-size:11px;color:var(--text-muted)">Нет трасс, точек и балок</div>';
+      mepItems.forEach(m => {
+        const desc = m.kind === 'beam' ? `шаг ${fmtLen(m.step)} · ${m.wCm}×${m.hCm}см` : (m.kind === 'line' ? `${fmtLen(m.lenM)} · h=${m.heightM}м` : `h=${m.heightM}м`);
+        const div = document.createElement('div');
+        div.className = 'list-card';
+        div.innerHTML = `<span><strong>${m.label}</strong> <span style="color:var(--text-muted)">${desc}</span></span><button class="danger" style="min-height:30px;min-width:30px;padding:0">✕</button>`;
+        div.onclick = (e) => {
+          if (e.target.tagName === 'BUTTON') {
+            pushHistory(); mepItems = mepItems.filter(x => x.id !== m.id); updateAll();
+          }
+        };
+        lm.appendChild(div);
+      });
+    }
+
+    const lf = document.getElementById('listFurn');
+    lf.innerHTML = furns.length ? '' : '<div style="font-size:11px;color:var(--text-muted)">Нет мебели</div>';
+    furns.forEach(f => {
+      const div = document.createElement('div');
+      div.className = 'list-card' + (selected && selected.kind === 'furn' && selected.id === f.id ? ' sel' : '');
+      div.innerHTML = `<span>${f.label} <span style="color:var(--text-muted)">${fmtLen(f.w)}×${fmtLen(f.d)}</span></span><button class="danger" style="min-height:30px;min-width:30px;padding:0">✕</button>`;
+      div.onclick = (e) => {
+        if (e.target.tagName === 'BUTTON') {
+          pushHistory(); furns = furns.filter(x => x.id !== f.id);
+          if (selected && selected.id === f.id) selected = null; updateAll();
+        } else { selected = { kind: 'furn', id: f.id }; updateAll(); }
+      };
+      lf.appendChild(div);
+    });
+  }
+
+  /* ===================== ОБРАБОТЧИКИ ФОРМ И КНОПОК ===================== */
+  document.getElementById('rPreset').onchange = (e) => { document.getElementById('rName').value = e.target.value; };
+  document.getElementById('oKind').onchange = (e) => {
+    const isDoor = e.target.value === 'door';
+    document.getElementById('doorSwingRow').style.display = isDoor ? 'block' : 'none';
+    document.getElementById('winOptsRow').style.display = isDoor ? 'none' : 'block';
+  };
+
+  document.getElementById('sEraseMode').onchange = (e) => { eraseMode = e.target.value; };
+  document.getElementById('sBrushRadius').oninput = (e) => {
+    brushRadiusCm = parseInt(e.target.value) || 35;
+    document.getElementById('brushSizeLabel').textContent = `${brushRadiusCm} см`;
+    draw();
+  };
+  document.getElementById('btnActivateBrushEraser').onclick = () => {
+    if (window.innerWidth <= 900) setDrawerState('collapsed');
+    setTool('erase');
+    toast(`Кисть-ластик (${brushRadiusCm} см)`, 'info');
+  };
+  document.getElementById('btnDeleteSelectedRoom').onclick = () => {
+    const targetRoom = (selected && selected.kind === 'room' && rooms.find(r => r.id === selected.id))
+      || (selected && selected.roomId && rooms.find(r => r.id === selected.roomId))
+      || rooms[rooms.length - 1];
+    if (!targetRoom) { toast('Нет комнаты для удаления', 'err'); return; }
+    pushHistory();
+    rooms = rooms.filter(r => r.id !== targetRoom.id);
+    elems = elems.filter(e => e.roomId !== targetRoom.id);
+    mepItems = mepItems.filter(m => m.roomId !== targetRoom.id);
+    if (selected && (selected.id === targetRoom.id || selected.roomId === targetRoom.id)) selected = null;
+    updateAll();
+    toast(`Комната «${targetRoom.name}» удалена`, 'ok');
+  };
+
+  document.getElementById('sLongPressMs').oninput = (e) => {
+    longPressMs = parseInt(e.target.value) || 850;
+    document.getElementById('lpDelayVal').textContent = `${longPressMs} мс`;
+  };
+
+  document.getElementById('btnAddRoom').onclick = () => {
+    const name = document.getElementById('rName').value.trim() || 'Комната';
+    const w = Math.max(0.5, r2(parseFloat(document.getElementById('rW').value) || 3.5));
+    const d = Math.max(0.5, r2(parseFloat(document.getElementById('rD').value) || 4.0));
+    const last = rooms[rooms.length - 1];
+    const x = last ? r2(last.x + last.w) : 0;
+    const y = last ? r2(last.y) : 0;
+    pushHistory();
+    const nr = { id: uid++, name, x, y, w, d, color: COLORS[cIdx++ % COLORS.length], floor: 'laminate', wallThick: 0.2 };
+    rooms.push(nr); selected = { kind: 'room', id: nr.id };
+    if (window.innerWidth <= 900) setDrawerState('collapsed');
+    updateAll(); toast(`Добавлено: ${name}`, 'ok');
+  };
+
+  document.getElementById('btnAddOpening').onclick = () => {
+    const rid = parseInt(document.getElementById('oRoom').value);
+    const r = rooms.find(x => x.id === rid);
+    if (!r) { toast('Сначала добавьте помещение', 'err'); return; }
+    const type = document.getElementById('oKind').value;
+    const side = document.getElementById('oSide').value;
+    const w = r2(parseFloat(document.getElementById('oW').value) || 0.9);
+    const pos = r2(parseFloat(document.getElementById('oPos').value) || 0);
+    const maxL = (side === 'top' || side === 'bottom') ? r.w : r.d;
+    if (w < 0.3 || pos + w > maxL + 0.01) { toast(`Не помещается на стену (${fmtLen(maxL)})`, 'err'); return; }
+    const revCmVal = parseFloat(document.getElementById('oRevDepth')?.value);
+    pushHistory();
+    const el = {
+      id: uid++, type, roomId: rid, side, pos, w,
+      style: document.getElementById('oStyle').value,
+      swing: document.getElementById('oSwing').value,
+      sill: parseFloat(document.getElementById('oSill').value) || 0.9,
+      winH: parseFloat(document.getElementById('oWinH').value) || 1.4,
+      revealDepth: revCmVal > 0 ? revCmVal / 100 : null
+    };
+    elems.push(el); selected = { kind: 'elem', id: el.id };
+    if (window.innerWidth <= 900) setDrawerState('collapsed');
+    updateAll(); toast('Проём добавлен', 'ok');
+  };
+
+  document.getElementById('sGrid').onchange = (e) => { gridStep = parseFloat(e.target.value); };
+  document.getElementById('sMagnet').onchange = (e) => { magnetOn = e.target.value === '1'; };
+  document.getElementById('sUnit').onchange = (e) => { unitMode = e.target.value; updateAll(); };
+
+  ['wallHInput', 'skirtingHInput', 'revealDepthCm', 'sillExtendCm', 'sillDepthCm', 'chkSubWindows', 'chkSubDoors', 'chkSubDoorSkirt', 'pFloor', 'pWall'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.addEventListener('input', updateSummary); el.addEventListener('change', updateSummary); }
+  });
+
+  document.getElementById('btnCopySummary').onclick = () => {
+    const text = buildSummaryTextReport(computeSummaryMetrics());
+    let copied = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).catch(() => {}); copied = true; }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      if (document.execCommand('copy')) copied = true;
+      ta.remove();
+    } catch (e) {}
+    toast(copied ? 'Сводка замеров скопирована' : 'Сводка подготовлена', copied ? 'ok' : 'info');
+  };
+
+  document.getElementById('btnSummaryModal').onclick = () => {
+    const m = computeSummaryMetrics();
+    const txt = buildSummaryTextReport(m).replace(/\n/g, '<br>');
+    openModal({
+      title: '📋 Подробная сводка замеров',
+      desc: 'Полный расчёт площадей пола, потолка, стен (с вычетом окон и дверей), откосов, подоконников и плинтусов:',
+      html: `<div style="background:rgba(12,15,21,0.85);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);font-size:12px;line-height:1.55;color:#f3eee4">${txt}</div>`,
+      okLabel: 'Закрыть'
+    });
+  };
+
+  const furnGrid = document.getElementById('furnGrid');
+  FURNITURE.forEach(item => {
+    const b = document.createElement('button');
+    b.className = 'furn-item';
+    b.innerHTML = `<strong>${item.label}</strong><span>${fmtLen(item.w)} × ${fmtLen(item.d)}</span>`;
+    b.onclick = () => {
+      pushHistory();
+      const c = s2w(cv.clientWidth / 2, cv.clientHeight / 2);
+      const nf = { id: uid++, type: item.type, label: item.label, x: snap(c.x - item.w / 2, 0.1), y: snap(c.y - item.d / 2, 0.1), w: item.w, d: item.d, h: item.h, color: item.color };
+      furns.push(nf); selected = { kind: 'furn', id: nf.id };
+      if (window.innerWidth <= 900) setDrawerState('collapsed');
+      updateAll(); toast(`Добавлено: ${item.label}`);
+    };
+    furnGrid.appendChild(b);
+  });
+
+  document.getElementById('btnTemplates').onclick = () => {
+    let html = '<div style="display:flex;flex-direction:column;gap:8px">';
+    TEMPLATES.forEach((tpl, i) => {
+      html += `<button class="tpl-opt" data-i="${i}" style="min-height:54px;flex-direction:column;align-items:flex-start;padding:10px 12px;text-align:left">
+        <strong style="color:var(--accent);font-size:13px">${tpl.name}</strong>
+        <span style="font-size:11px;color:var(--text-muted)">${tpl.desc}</span>
+      </button>`;
+    });
+    html += '</div>';
+    openModal({ title: '📐 Шаблоны квартир и домов', desc: 'Выберите готовую планировку:', html, okLabel: 'Закрыть' });
+    document.querySelectorAll('.tpl-opt').forEach(btn => {
+      btn.onclick = () => {
+        const tpl = TEMPLATES[parseInt(btn.dataset.i)];
+        pushHistory();
+        rooms = []; elems = []; walls = []; furns = []; mepItems = []; uid = 1; cIdx = 0;
+        roofStyle = tpl.roofStyle || 'gable';
+        document.getElementById('selRoofStyle').value = roofStyle;
+        const rMap = [];
+        tpl.rooms.forEach(rm => { const rid = uid++; rMap.push(rid); rooms.push({ ...rm, id: rid, color: COLORS[cIdx++ % COLORS.length], wallThick: 0.2 }); });
+        tpl.elems.forEach(el => { elems.push({ id: uid++, type: el.type, roomId: rMap[el.roomIdx], side: el.side, pos: el.pos, w: el.w, style: el.style || 'swing', swing: el.swing || 'in-left', sill: el.sill || 0.9, winH: el.winH || 1.4, revealDepth: null }); });
+        selected = null; closeModal(); fitToView(); updateAll(); toast(`Загружено: ${tpl.name}`, 'ok');
+      };
+    });
+  };
+
+  const camInput = document.getElementById('camInput'), galInput = document.getElementById('galInput');
+  document.getElementById('btnPhotoScan').onclick = () => {
+    openModal({
+      title: '📷 Фото или набросок плана',
+      desc: 'Сфотографируйте набросок от руки или выберите файл изображения:',
+      html: `<div class="r2"><button class="ai-btn" id="mOpenCam" style="min-height:48px">📸 Снять на камеру</button><button class="ai-btn" id="mOpenGal" style="min-height:48px">🖼 Выбрать файл</button></div>`,
+      okLabel: 'Закрыть'
+    });
+    document.getElementById('mOpenCam').onclick = () => { closeModal(); camInput.click(); };
+    document.getElementById('mOpenGal').onclick = () => { closeModal(); galInput.click(); };
+  };
+  document.getElementById('btnCam').onclick = () => camInput.click();
+  document.getElementById('btnGal').onclick = () => galInput.click();
+  camInput.onchange = (e) => { if (e.target.files[0]) handlePhotoFile(e.target.files[0]); e.target.value = ''; };
+  galInput.onchange = (e) => { if (e.target.files[0]) handlePhotoFile(e.target.files[0]); e.target.value = ''; };
+
+  const savedApiKey = localStorage.getItem(API_KEY_STORAGE);
+  if (savedApiKey) document.getElementById('geminiKeyInput').value = savedApiKey;
+  document.getElementById('btnSaveKey').onclick = () => {
+    const k = document.getElementById('geminiKeyInput').value.trim();
+    try {
+      if (k) localStorage.setItem(API_KEY_STORAGE, k); else localStorage.removeItem(API_KEY_STORAGE);
+      toast(k ? 'API-ключ сохранён в браузере' : 'API-ключ очищен', 'ok');
+    } catch (e) { toast('Ошибка сохранения ключа', 'err'); }
+  };
+
+  document.getElementById('bgOpRange').oninput = (e) => {
+    if (!bgPhoto) return; bgPhoto.opacity = parseInt(e.target.value) / 100;
+    document.getElementById('bgOpVal').textContent = `${e.target.value}%`; draw();
+  };
+  document.getElementById('btnCalib').onclick = () => {
+    if (window.innerWidth <= 900) setDrawerState('collapsed'); setTool('calibrate'); toast('Отметьте 2 точки известной стены');
+  };
+  document.getElementById('btnRmBg').onclick = () => { bgPhoto = null; document.getElementById('bgLayerBox').style.display = 'none'; draw(); };
+
+  document.getElementById('btnUndo').onclick = undo;
+  document.getElementById('btnRedo').onclick = redo;
+  document.getElementById('btnZoomIn').onclick = () => zoom2D(1.22, cv.clientWidth / 2, cv.clientHeight / 2);
+  document.getElementById('btnZoomOut').onclick = () => zoom2D(0.82, cv.clientWidth / 2, cv.clientHeight / 2);
+  document.getElementById('btnZoomReset').onclick = () => { cam2D.zoom = 1.0; document.getElementById('btnZoomReset').textContent = '100%'; draw(); };
+  document.getElementById('btnFit').onclick = fitToView;
+
+  document.getElementById('btnExport').onclick = () => {
+    openModal({
+      title: '💾 Экспорт и управление планом',
+      desc: 'Сохраните чертёж в PNG или JSON либо очистите холст:',
+      html: `<div class="r2"><button class="primary" id="mExpPng">🖼 План PNG</button><button id="mExpJson">📄 Проект JSON</button></div><button class="danger" id="mClearAll" style="width:100%">🗑 Очистить весь холст</button>`,
+      okLabel: 'Закрыть'
+    });
+    document.getElementById('mExpPng').onclick = () => {
+      const a = document.createElement('a'); a.download = `plan_v14_${Date.now()}.png`; a.href = cv.toDataURL('image/png'); a.click(); closeModal(); toast('PNG сохранён', 'ok');
+    };
+    document.getElementById('mExpJson').onclick = () => {
+      const blob = new Blob([snapState()], { type: 'application/json' });
+      const a = document.createElement('a'); a.download = `plan_v14_${Date.now()}.json`; a.href = URL.createObjectURL(blob); a.click(); closeModal(); toast('JSON сохранён', 'ok');
+    };
+    document.getElementById('mClearAll').onclick = () => {
+      pushHistory(); rooms = []; elems = []; walls = []; furns = []; mepItems = []; bgPhoto = null; selected = null;
+      document.getElementById('bgLayerBox').style.display = 'none'; closeModal(); updateAll(); toast('Холст очищен');
+    };
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+    else if (e.key === 'Delete' || e.key === 'Backspace') { deleteSelectedObj(); }
+    else if (e.key === 'Escape') { setTool('select'); closeModal(); }
+  });
+
+  /* ===================== СТАРТ ===================== */
+  if (!loadStorage()) {
+    const tpl = TEMPLATES[0];
+    roofStyle = tpl.roofStyle;
+    document.getElementById('selRoofStyle').value = roofStyle;
+    const rMap = [];
+    tpl.rooms.forEach(rm => { const rid = uid++; rMap.push(rid); rooms.push({ ...rm, id: rid, color: COLORS[cIdx++ % COLORS.length], wallThick: 0.2 }); });
+    tpl.elems.forEach(el => { elems.push({ id: uid++, type: el.type, roomId: rMap[el.roomIdx], side: el.side, pos: el.pos, w: el.w, style: el.style || 'swing', swing: el.swing || 'in-left', sill: el.sill || 0.9, winH: el.winH || 1.4, revealDepth: null }); });
+  }
+  syncHistoryUI();
+  resizeCv();
+  fitToView();
+  updateAll();
+})();
+</script>
+</body>
+</html>
