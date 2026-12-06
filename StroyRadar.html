@@ -1,617 +1,1114 @@
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Радар Мастеров — Поиск строителей и отделочников</title>
-<style>
-:root {
-  --bg: #0b1120;
-  --panel: #111827;
-  --panel-2: #1e293b;
-  --panel-3: #0f172a;
-  --text: #f8fafc;
-  --muted: #94a3b8;
-  --accent: #f59e0b;
-  --accent-2: #2563eb;
-  --green: #16a34a;
-  --red: #dc2626;
-  --purple: #7c3aed;
-  --border: #334155;
-  --radius: 14px;
-}
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  font-size: 15px;
-  padding-bottom: 84px;
-}
-button, select, textarea { font-family: inherit; font-size: 14px; }
-button { cursor: pointer; border: none; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Радар Мастеров — Поиск строителей и отделочников</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --text: #f8fafc;
+      --accent: #f59e0b;
+      --accent-2: #2563eb;
+      --green: #16a34a;
+      --red: #dc2626;
+      --purple: #7c3aed;
+      --border: #334155;
+    }
 
-header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: rgba(17, 24, 39, 0.96);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--border);
-  padding: 12px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-header h1 { margin: 0; font-size: 16px; font-weight: 800; }
-.badge {
-  background: rgba(245, 158, 11, 0.16);
-  color: var(--accent);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 800;
-  white-space: nowrap;
-}
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-nav.tabs {
-  position: sticky;
-  top: 53px;
-  z-index: 39;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  padding: 8px 12px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--border);
-}
-nav.tabs button {
-  background: var(--panel-2);
-  color: var(--muted);
-  padding: 9px 6px;
-  border-radius: 10px;
-  font-weight: 700;
-  font-size: 13px;
-}
-nav.tabs button.active {
-  background: var(--accent);
-  color: #111827;
-}
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
 
-main { max-width: 900px; margin: 0 auto; padding: 12px; }
-.tab { display: none; }
-.tab.active { display: block; }
+    .card-surface {
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+    }
 
-.card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px;
-  margin-bottom: 12px;
-}
-.card h2 { margin: 0 0 8px; font-size: 15px; font-weight: 800; color: var(--accent); }
-.hint { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+    .sub-surface {
+      background-color: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+    }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 11px 14px;
-  border-radius: 11px;
-  font-weight: 800;
-  font-size: 13.5px;
-  background: var(--accent-2);
-  color: #fff;
-  text-decoration: none;
-}
-.btn-mega {
-  width: 100%;
-  padding: 15px 16px;
-  font-size: 15.5px;
-  border-radius: 12px;
-  background: var(--accent);
-  color: #111827;
-}
-.btn-green { background: var(--green); color: #fff; }
-.btn-red { background: var(--red); color: #fff; }
-.btn-purple { background: var(--purple); color: #fff; }
-.btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
-.btn-sm { padding: 8px 11px; font-size: 12.5px; border-radius: 9px; }
+    .toast-enter {
+      animation: toastIn 0.2s ease-out forwards;
+    }
 
-.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-@media (max-width: 640px) { .grid-3 { grid-template-columns: 1fr; } }
-
-select, textarea {
-  width: 100%;
-  background: var(--panel-2);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 12px;
-}
-textarea { min-height: 120px; resize: vertical; }
-
-.kw-cloud {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-.kw-pill {
-  background: var(--panel-3);
-  border: 1px solid var(--border);
-  color: #cbd5e1;
-  padding: 5px 9px;
-  border-radius: 8px;
-  font-size: 12px;
-}
-
-.task-item {
-  background: var(--panel-3);
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  padding: 11px 12px;
-  margin-top: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.task-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-.task-title { font-weight: 800; font-size: 13.5px; color: #fff; }
-.task-status { font-size: 11.5px; font-weight: 700; color: var(--accent); }
-.task-q {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11.5px;
-  color: #93c5fd;
-  word-break: break-word;
-}
-
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-.stat {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 11px;
-  text-align: center;
-}
-.stat .n { font-size: 22px; font-weight: 900; color: var(--accent); }
-.stat .t { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
-
-.lead-card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 12px;
-  margin-bottom: 9px;
-}
-.lead-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-.lead-name { font-weight: 800; font-size: 14.5px; }
-.lead-meta { font-size: 12px; color: var(--muted); margin-top: 5px; display: flex; flex-wrap: wrap; gap: 8px; }
-.lead-phone { color: #4ade80; font-weight: 800; }
-.lead-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-
-#toast {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%) translateY(90px);
-  background: var(--green);
-  color: #fff;
-  padding: 10px 18px;
-  border-radius: 10px;
-  font-weight: 700;
-  font-size: 13px;
-  transition: transform 0.25s ease;
-  z-index: 100;
-}
-#toast.show { transform: translateX(-50%) translateY(0); }
-#toast.err { background: var(--red); }
-</style>
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
 </head>
-<body>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+  <!-- Контейнер уведомлений (вместо alert) -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-[90vw] pointer-events-none"></div>
 
-<header>
-  <h1>🏗️ Радар Мастеров</h1>
-  <span class="badge" id="hdr-count">0 найдено</span>
-</header>
+  <div class="max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-16">
+    <!-- Верхняя шапка -->
+    <header class="card-surface p-4 sm:p-5 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0 text-xl font-bold">
+            ⚡
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-50 truncate">
+              Радар Мастеров
+            </h1>
+            <p class="text-xs text-slate-400 truncate">
+              Поиск строителей и отделочников
+            </p>
+          </div>
+        </div>
 
-<nav class="tabs">
-  <button class="active" data-tab="auto">🚀 Авто-поиск</button>
-  <button data-tab="grab">📥 Вставка текста</button>
-  <button data-tab="base">📋 База (<span id="nav-count">0</span>)</button>
-</nav>
-
-<main>
-  <section id="tab-auto" class="tab active">
-    <div class="card">
-      <h2>Поиск строителей и отделочников в 1 нажатие</h2>
-      <div class="hint" style="margin-bottom:10px">
-        Ключевые слова по строительно-отделочным работам уже настроены. Выберите регион и нажмите кнопку запуска.
+        <div class="flex items-center gap-2">
+          <span
+            id="counterBadge"
+            class="px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 whitespace-nowrap"
+          >
+            0 найдено
+          </span>
+        </div>
       </div>
 
-      <div style="margin-bottom:10px">
-        <select id="region-preset" onchange="buildAutoTasks()">
-          <option value="MD">🇲🇩 Молдова (RU + RO)</option>
-          <option value="RO">🇷🇴 Румыния (RO)</option>
-          <option value="RU">🇷🇺 Россия (RU)</option>
-          <option value="UA">🇺🇦 Украина (RU / UA)</option>
-          <option value="ALL">🌍 Все регионы</option>
+      <!-- Навигационные вкладки -->
+      <nav aria-label="Разделы приложения" class="grid grid-cols-3 gap-2">
+        <button
+          type="button"
+          data-tab="auto"
+          class="tab-btn py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold transition-colors bg-amber-500 text-slate-950 shadow-sm cursor-pointer"
+        >
+          Авто-поиск
+        </button>
+        <button
+          type="button"
+          data-tab="paste"
+          class="tab-btn py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold transition-colors bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 cursor-pointer"
+        >
+          Вставка текста
+        </button>
+        <button
+          type="button"
+          data-tab="base"
+          id="baseTabBtn"
+          class="tab-btn py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold transition-colors bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 cursor-pointer"
+        >
+          База (0)
+        </button>
+      </nav>
+    </header>
+
+    <!-- ВКЛАДКА 1: АВТО-ПОИСК -->
+    <main id="panel-auto" class="space-y-4">
+      <!-- Блок выбора региона и запуска -->
+      <section class="card-surface p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-50">
+              Поиск строителей и отделочников
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Выберите регион и запустите безопасный переход к поиску или скопируйте запрос.
+            </p>
+          </div>
+        </div>
+
+        <label for="regionSelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+          Регион поиска
+        </label>
+        <select
+          id="regionSelect"
+          class="w-full sub-surface px-3.5 py-3 text-sm sm:text-base font-medium text-slate-50 focus:outline-none focus:border-amber-500 mb-4 cursor-pointer"
+        >
+          <option value="moldova" selected>🇲🇩 Молдова (RU + RO)</option>
+          <option value="romania">🇷🇴 Румыния (RO)</option>
+          <option value="russia">🇷🇺 Россия (RU)</option>
+          <option value="ukraine">🇺🇦 Украина (RU / UA)</option>
+          <option value="all">🌍 Все регионы</option>
         </select>
-      </div>
 
-      <button class="btn btn-mega" onclick="runOneClickSearch()">🚀 ЗАПУСТИТЬ АВТО-ПОИСК</button>
-      <div id="auto-progress" class="hint" style="margin-top:9px">Готово к запуску.</div>
-    </div>
+        <!-- Основная кнопка запуска -->
+        <button
+          type="button"
+          id="launchSearchBtn"
+          class="w-full py-3.5 px-4 rounded-xl font-extrabold text-sm sm:text-base tracking-wide bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 shadow-lg shadow-amber-500/20 transition-all cursor-pointer flex items-center justify-center gap-2"
+        >
+          <span>🚀</span>
+          <span>ЗАПУСТИТЬ АВТО-ПОИСК</span>
+        </button>
 
-    <div class="card">
-      <h2>Автоматические ключевые слова</h2>
-      <div class="kw-cloud" id="kw-cloud"></div>
-    </div>
-
-    <div class="card">
-      <h2>Запросы по площадкам</h2>
-      <div id="tasks-list"></div>
-    </div>
-  </section>
-
-  <section id="tab-grab" class="tab">
-    <div class="card">
-      <h2>Извлечение контактов из скопированного текста</h2>
-      <div class="hint" style="margin-bottom:8px">
-        Вставьте скопированный текст объявлений или постов — телефоны и ссылки добавятся в базу без дублей.
-      </div>
-      <textarea id="paste-area" placeholder="Вставьте сюда скопированный текст..."></textarea>
-      <button class="btn btn-green" style="width:100%;margin-top:10px" onclick="extractContacts()">⚡ Добавить контакты в базу</button>
-    </div>
-  </section>
-
-  <section id="tab-base" class="tab">
-    <div class="stats">
-      <div class="stat"><div class="n" id="st-total">0</div><div class="t">Всего</div></div>
-      <div class="stat"><div class="n" id="st-phones">0</div><div class="t">С телефоном</div></div>
-      <div class="stat"><div class="n" id="st-links">0</div><div class="t">Со ссылкой</div></div>
-    </div>
-
-    <div class="card">
-      <div class="grid-3">
-        <button class="btn btn-ghost btn-sm" onclick="exportCsv()">💾 Скачать CSV</button>
-        <button class="btn btn-ghost btn-sm" onclick="exportJson()">📦 Скачать JSON</button>
-        <button class="btn btn-red btn-sm" onclick="clearBase()">🗑️ Очистить</button>
-      </div>
-    </div>
-
-    <div id="base-list"></div>
-  </section>
-</main>
-
-<div id="toast"></div>
-
-<script>
-const STORAGE_KEY = "gh_radar_master_v1";
-
-const AUTO_KEYWORDS = [
-  "ремонт квартир под ключ",
-  "строительная бригада",
-  "отделочные работы",
-  "плиточник укладка плитки",
-  "штукатурка шпаклевка маляр",
-  "электрик электромонтаж",
-  "сантехник сантехника",
-  "гипсокартон натяжные потолки",
-  "стяжка пола ламинат паркет",
-  "renovare apartament meșter",
-  "echipă construcții finisaje",
-  "montaj gresie faianță zugrav"
-];
-
-const REGION_CONFIG = {
-  MD: { label: "Молдова", sites: ["999.md", "makler.md", "forum.md"], queryTail: '("Молдова" OR "Moldova" OR "Кишинёв" OR "Chișinău")' },
-  RO: { label: "Румыния", sites: ["olx.ro", "publi24.ro", "lajumate.ro"], queryTail: '("România" OR "București" OR "Iași" OR "Cluj")' },
-  RU: { label: "Россия", sites: ["avito.ru", "profi.ru", "forumhouse.ru"], queryTail: '("ремонт" OR "строительство")' },
-  UA: { label: "Украина", sites: ["olx.ua", "kabanchik.ua", "stroimdom.com.ua"], queryTail: '("Украина" OR "Киев" OR "Одесса")' },
-  ALL: { label: "Все регионы", sites: ["999.md", "olx.ro", "avito.ru", "olx.ua"], queryTail: "" }
-};
-
-let autoTasks = [];
-let contacts = [];
-
-function toast(msg, isErr = false) {
-  const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.className = isErr ? "show err" : "show";
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => { el.className = ""; }, 2300);
-}
-
-function loadContacts() {
-  try {
-    contacts = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    if (!Array.isArray(contacts)) contacts = [];
-  } catch { contacts = []; }
-}
-
-function saveContacts() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts));
-  updateCounters();
-}
-
-function updateCounters() {
-  document.getElementById("hdr-count").textContent = `${contacts.length} найдено`;
-  document.getElementById("nav-count").textContent = contacts.length;
-}
-
-document.querySelectorAll("nav.tabs button").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-    if (btn.dataset.tab === "base") renderBase();
-  });
-});
-
-function renderKeywordCloud() {
-  document.getElementById("kw-cloud").innerHTML = AUTO_KEYWORDS.map(k => `<span class="kw-pill">${esc(k)}</span>`).join("");
-}
-
-function buildAutoTasks() {
-  const regKey = document.getElementById("region-preset").value;
-  const reg = REGION_CONFIG[regKey];
-  const tail = reg.queryTail ? ` ${reg.queryTail}` : "";
-
-  const kwPack1 = '("ремонт квартир" OR "строительная бригада" OR "отделочные работы" OR "renovare" OR "finisaje")';
-  const kwPack2 = '("плиточник" OR "штукатур" OR "маляр" OR "электрик" OR "сантехник" OR "gresie" OR "zugrav")';
-  const sitesClause = reg.sites.map(d => `site:${d}`).join(" OR ");
-
-  autoTasks = [
-    {
-      id: "fb",
-      title: `Facebook — группы строителей и мастеров (${reg.label})`,
-      q: `(site:facebook.com/groups OR site:facebook.com) ${kwPack1}${tail}`,
-      done: false
-    },
-    {
-      id: "viber",
-      title: `Viber — чаты и группы по ремонту (${reg.label})`,
-      q: `(site:invite.viber.com OR site:viber.com OR "viber") ${kwPack1}${tail}`,
-      done: false
-    },
-    {
-      id: "tg",
-      title: `Telegram — строительные чаты и каналы (${reg.label})`,
-      q: `(site:t.me OR site:telegram.me) ${kwPack1}${tail}`,
-      done: false
-    },
-    {
-      id: "forums",
-      title: `Форумы и обсуждения отделки (${reg.label})`,
-      q: `${kwPack2} (форум OR forum)${tail}`,
-      done: false
-    },
-    {
-      id: "boards",
-      title: `Доски объявлений и порталы (${reg.label})`,
-      q: `(${sitesClause}) ${kwPack2}`,
-      done: false
-    },
-    {
-      id: "direct",
-      title: `Прямые контакты и телефоны мастеров (${reg.label})`,
-      q: `${kwPack2} ("телефон" OR "контакты" OR "contact")${tail}`,
-      done: false
-    }
-  ];
-
-  renderTasks();
-}
-
-function renderTasks() {
-  const box = document.getElementById("tasks-list");
-  box.innerHTML = autoTasks.map((t, idx) => {
-    const searchUrl = "https://www.google.com/search?q=" + encodeURIComponent(t.q);
-    return `
-      <div class="task-item">
-        <div class="task-head">
-          <div class="task-title">${esc(t.title)}</div>
-          <div class="task-status">${t.done ? "✓ Запущено" : "Готово"}</div>
+        <!-- Статус и прямая ссылка (никогда не зависает в мобильном Chrome) -->
+        <div id="launchFeedback" class="mt-3 p-3 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs sm:text-sm text-slate-300 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span id="statusText" class="text-slate-300">Готов к запуску поиска.</span>
+            <span id="activeKeywordsCount" class="text-xs font-semibold text-amber-400 shrink-0"></span>
+          </div>
+          <div id="directLinkBox" class="hidden pt-1 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+            <a
+              id="directSearchLink"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-blue-400 hover:text-blue-300 underline font-medium break-all"
+            >
+              Открыть сформированный поиск
+            </a>
+            <button
+              type="button"
+              id="copyLaunchedQueryBtn"
+              class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 cursor-pointer shrink-0"
+            >
+              Копировать запрос
+            </button>
+          </div>
         </div>
-        <div class="task-q">${esc(t.q)}</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <a class="btn btn-sm btn-gold" href="${searchUrl}" target="_blank" rel="noopener" onclick="markDone(${idx})">Открыть поиск</a>
-          <button class="btn btn-sm btn-ghost" onclick="copyQuery(${idx})">Копировать запрос</button>
+      </section>
+
+      <!-- Автоматические ключевые слова -->
+      <section class="card-surface p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            id="toggleKeywordsSectionBtn"
+            class="flex items-center gap-2 text-left font-bold text-sm sm:text-base text-slate-50 hover:text-amber-400 transition-colors cursor-pointer"
+          >
+            <span id="keywordsChevron" class="text-amber-400 transition-transform">▼</span>
+            <span>Автоматические ключевые слова</span>
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="copyActiveKeywordsBtn"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/40 cursor-pointer"
+            >
+              Копировать активные
+            </button>
+            <button
+              type="button"
+              id="resetKeywordsBtn"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 cursor-pointer"
+            >
+              Все вкл
+            </button>
+          </div>
+        </div>
+
+        <div id="keywordsCollapsible" class="mt-3 pt-3 border-t border-slate-800">
+          <p class="text-xs text-slate-400 mb-3">
+            Нажмите на слово, чтобы включить или выключить его в поисковом запросе.
+          </p>
+          <div id="keywordsContainer" class="flex flex-wrap gap-2"></div>
+        </div>
+      </section>
+
+      <!-- Запросы по площадкам -->
+      <section class="card-surface p-4 sm:p-5">
+        <div class="mb-3">
+          <h2 class="text-base sm:text-lg font-bold text-slate-50">
+            Запросы по площадкам
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400">
+            Выберите нужную площадку: откройте поиск или скопируйте готовый запрос.
+          </p>
+        </div>
+
+        <div id="platformsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+    </main>
+
+    <!-- ВКЛАДКА 2: ВСТАВКА ТЕКСТА -->
+    <section id="panel-paste" class="hidden space-y-4">
+      <div class="card-surface p-4 sm:p-5">
+        <h2 class="text-base sm:text-lg font-bold text-slate-50 mb-1">
+          Вставка текста и разбор лидов
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-400 mb-3">
+          Вставьте объявление, сообщение из чата или текст заявки. Система выделит специальности и контакты, а также позволит сохранить в базу.
+        </p>
+
+        <textarea
+          id="pasteTextarea"
+          rows="5"
+          placeholder="Например: Нужен плиточник и сантехник в Кишинёве, ремонт ванной под ключ. Тел: +373 69 123 456..."
+          class="w-full sub-surface p-3.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500 mb-3"
+        ></textarea>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            id="analyzeTextBtn"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer"
+          >
+            Разобрать и выделить
+          </button>
+          <button
+            type="button"
+            id="saveParsedToBaseBtn"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
+          >
+            Сохранить в базу
+          </button>
+          <button
+            type="button"
+            id="clearPasteBtn"
+            class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 cursor-pointer"
+          >
+            Очистить
+          </button>
+        </div>
+
+        <!-- Результаты анализа -->
+        <div id="analysisResult" class="mt-4 pt-4 border-t border-slate-800 space-y-3 hidden">
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Найденные специальности и ключевые слова
+            </div>
+            <div id="foundKeywordsChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Найденные телефоны и контакты
+            </div>
+            <div id="foundContactsList" class="flex flex-wrap gap-1.5 text-xs"></div>
+          </div>
+
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+              Подсвеченный текст
+            </div>
+            <div id="highlightedTextBox" class="sub-surface p-3 text-xs sm:text-sm leading-relaxed text-slate-200 whitespace-pre-wrap break-words"></div>
+          </div>
         </div>
       </div>
-    `;
-  }).join("");
-}
+    </section>
 
-function markDone(idx) {
-  if (!autoTasks[idx]) return;
-  autoTasks[idx].done = true;
-  renderTasks();
-}
+    <!-- ВКЛАДКА 3: БАЗА -->
+    <section id="panel-base" class="hidden space-y-4">
+      <div class="card-surface p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-50">
+              Локальная база записей и запросов
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Данные сохраняются в вашем браузере (localStorage).
+            </p>
+          </div>
 
-function copyQuery(idx) {
-  if (!autoTasks[idx]) return;
-  navigator.clipboard?.writeText(autoTasks[idx].q);
-  toast("Запрос скопирован");
-}
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              id="exportBaseBtn"
+              class="px-3 py-2 rounded-xl text-xs font-semibold bg-purple-600/25 hover:bg-purple-600/40 text-purple-200 border border-purple-500/40 cursor-pointer"
+            >
+              Экспорт / Копировать
+            </button>
+            <button
+              type="button"
+              id="clearBaseBtn"
+              class="px-3 py-2 rounded-xl text-xs font-semibold bg-red-600/20 hover:bg-red-600/35 text-red-300 border border-red-500/40 cursor-pointer"
+            >
+              Очистить базу
+            </button>
+          </div>
+        </div>
 
-function runOneClickSearch() {
-  if (!autoTasks.length) buildAutoTasks();
-  let opened = 0;
-  for (let i = 0; i < Math.min(3, autoTasks.length); i++) {
-    const url = "https://www.google.com/search?q=" + encodeURIComponent(autoTasks[i].q);
-    const win = window.open(url, "_blank", "noopener");
-    if (win) {
-      autoTasks[i].done = true;
-      opened++;
-    }
-  }
-  renderTasks();
-  const prog = document.getElementById("auto-progress");
-  if (opened > 0) {
-    prog.textContent = `Запущено вкладок: ${opened} из ${autoTasks.length}. Остальные можно открыть кнопками ниже.`;
-    toast(`Запущено вкладок: ${opened}`);
-  } else {
-    prog.textContent = "Браузер заблокировал всплывающие окна — нажмите «Открыть поиск» на карточке ниже.";
-    toast("Нажмите «Открыть поиск» на карточке", true);
-  }
-}
+        <!-- Быстрое добавление записи вручную -->
+        <div class="sub-surface p-3 mb-4 flex flex-col sm:flex-row gap-2">
+          <input
+            type="text"
+            id="manualBaseInput"
+            placeholder="Добавить контакт, заметку или поисковый запрос..."
+            class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500"
+          />
+          <button
+            type="button"
+            id="addManualBaseBtn"
+            class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer shrink-0"
+          >
+            Добавить
+          </button>
+        </div>
 
-function extractContacts() {
-  const raw = document.getElementById("paste-area").value.trim();
-  if (!raw) {
-    toast("Вставьте текст для разбора", true);
-    return;
-  }
+        <div id="baseListContainer" class="space-y-2.5"></div>
+      </div>
+    </section>
+  </div>
 
-  const blocks = raw.split(/
-{2,}/).map(b => b.trim()).filter(Boolean);
-  const phoneRe = /(?:\+?\d[\d\s().\-]{7,15}\d)/g;
-  const urlRe = /https?:\/\/[^\s"'<>]+/gi;
-  const seenDigits = new Set(contacts.map(c => String(c.phone || "").replace(/\D/g, "")).filter(Boolean));
+  <script>
+    (function () {
+      'use strict';
 
-  let added = 0;
-  blocks.forEach(block => {
-    const phones = (block.match(phoneRe) || [])
-      .map(p => p.trim())
-      .filter(p => {
-        const d = p.replace(/\D/g, "");
-        return d.length >= 8 && d.length <= 15;
-      });
-    const urls = block.match(urlRe) || [];
-    const firstLine = (block.split("
-").map(l => l.trim()).find(Boolean) || "Строительный контакт").slice(0, 95);
+      // Ключи хранилища
+      const STORAGE_KEYS = {
+        BASE: 'radar_masterov_base_v1',
+        COUNTER: 'radar_masterov_counter_v1',
+        KEYWORDS: 'radar_masterov_keywords_v1',
+        REGION: 'radar_masterov_region_v1'
+      };
 
-    if (phones.length) {
-      phones.forEach(ph => {
-        const d = ph.replace(/\D/g, "");
-        if (seenDigits.has(d)) return;
-        seenDigits.add(d);
-        contacts.unshift({
-          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-          name: firstLine,
-          phone: ph,
-          url: urls[0] || "",
-          snippet: block.slice(0, 240)
+      // Список ключевых слов по умолчанию
+      const DEFAULT_KEYWORDS = [
+        'электрик',
+        'сантехник',
+        'плиточник',
+        'маляр',
+        'штукатур',
+        'гипсокартон',
+        'стяжка',
+        'укладка плитки',
+        'ремонт под ключ',
+        'meșter',
+        'electrician',
+        'instalator',
+        'faianțar',
+        'zugrav'
+      ];
+
+      // Конфигурация регионов
+      const REGIONS = {
+        moldova: {
+          label: 'Молдова (RU + RO)',
+          terms: ['Молдова', 'Кишинёв', 'Chișinău', 'Bălți', 'meșter']
+        },
+        romania: {
+          label: 'Румыния (RO)',
+          terms: ['România', 'București', 'Cluj', 'Iași', 'meșter']
+        },
+        russia: {
+          label: 'Россия (RU)',
+          terms: ['Россия', 'Москва', 'Санкт-Петербург', 'ремонт']
+        },
+        ukraine: {
+          label: 'Украина (RU / UA)',
+          terms: ['Україна', 'Київ', 'Одеса', 'Львів', 'майстер']
+        },
+        all: {
+          label: 'Все регионы',
+          terms: ['ремонт', 'мастер', 'meșter']
+        }
+      };
+
+      // Площадки для поиска
+      const PLATFORMS = [
+        {
+          id: 'google',
+          name: 'Google Поиск',
+          badge: 'Поиск',
+          accentClass: 'text-blue-300 bg-blue-500/15 border-blue-500/40',
+          description: 'Общий поиск объявлений, бригад и частных мастеров.',
+          buildUrl: (query) => `https://www.google.com/search?q=${encodeURIComponent(query)}`
+        },
+        {
+          id: '999md',
+          name: '999.md',
+          badge: 'Доска объявлений',
+          accentClass: 'text-amber-300 bg-amber-500/15 border-amber-500/40',
+          description: 'Популярная доска объявлений Молдовы по строительству и ремонту.',
+          buildUrl: (query) => `https://999.md/ro/search?query=${encodeURIComponent(query)}`
+        },
+        {
+          id: 'olx',
+          name: 'OLX',
+          badge: 'Объявления',
+          accentClass: 'text-emerald-300 bg-emerald-500/15 border-emerald-500/40',
+          description: 'Поиск частных специалистов и строительных услуг.',
+          buildUrl: (query) => `https://www.google.com/search?q=${encodeURIComponent('site:olx.ua OR site:olx.ro ' + query)}`
+        },
+        {
+          id: 'telegram',
+          name: 'Telegram / форумы',
+          badge: 'Чаты и форумы',
+          accentClass: 'text-purple-300 bg-purple-500/15 border-purple-500/40',
+          description: 'Поиск упоминаний мастеров и заявок в Telegram-каналах и на форумах.',
+          buildUrl: (query) => `https://www.google.com/search?q=${encodeURIComponent('(site:t.me OR forum) ' + query)}`
+        },
+        {
+          id: 'social',
+          name: 'Соцсети',
+          badge: 'Сообщества',
+          accentClass: 'text-rose-300 bg-rose-500/15 border-rose-500/40',
+          description: 'Поиск постов, рекомендаций и групп в социальных сетях.',
+          buildUrl: (query) => `https://www.google.com/search?q=${encodeURIComponent('(site:facebook.com OR site:instagram.com OR site:vk.com) ' + query)}`
+        }
+      ];
+
+      // Состояние приложения
+      const state = {
+        activeTab: 'auto',
+        region: loadRegion(),
+        keywords: loadKeywordsState(),
+        counter: loadCounter(),
+        base: loadBase(),
+        keywordsOpen: true,
+        lastQuery: '',
+        lastUrl: ''
+      };
+
+      // Безопасное чтение/запись localStorage
+      function safeGet(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw !== null ? JSON.parse(raw) : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function safeSet(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          // Игнорируем ошибки квоты или приватного режима
+        }
+      }
+
+      function loadRegion() {
+        const saved = safeGet(STORAGE_KEYS.REGION, 'moldova');
+        return REGIONS[saved] ? saved : 'moldova';
+      }
+
+      function loadKeywordsState() {
+        const saved = safeGet(STORAGE_KEYS.KEYWORDS, null);
+        const map = {};
+        DEFAULT_KEYWORDS.forEach((kw) => {
+          map[kw] = saved && typeof saved[kw] === 'boolean' ? saved[kw] : true;
         });
-        added++;
-      });
-    } else if (urls.length) {
-      contacts.unshift({
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        name: firstLine,
-        phone: "",
-        url: urls[0],
-        snippet: block.slice(0, 240)
-      });
-      added++;
-    }
-  });
+        return map;
+      }
 
-  if (!added) {
-    toast("Телефоны или ссылки не найдены", true);
-    return;
-  }
+      function loadCounter() {
+        const val = safeGet(STORAGE_KEYS.COUNTER, 0);
+        return typeof val === 'number' && val >= 0 ? val : 0;
+      }
 
-  saveContacts();
-  document.getElementById("paste-area").value = "";
-  toast(`Добавлено контактов: ${added}`);
-}
+      function loadBase() {
+        const list = safeGet(STORAGE_KEYS.BASE, []);
+        return Array.isArray(list) ? list : [];
+      }
 
-function removeContact(id) {
-  contacts = contacts.filter(c => c.id !== id);
-  saveContacts();
-  renderBase();
-  toast("Удалено");
-}
+      // Показ уведомлений без alert()
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
 
-function clearBase() {
-  if (!contacts.length) return;
-  contacts = [];
-  saveContacts();
-  renderBase();
-  toast("База очищена");
-}
+        const colorMap = {
+          info: 'bg-slate-800 border-slate-600 text-slate-100',
+          success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+          warn: 'bg-amber-950/95 border-amber-500/60 text-amber-200',
+          error: 'bg-red-950/95 border-red-500/60 text-red-200'
+        };
 
-function renderBase() {
-  document.getElementById("st-total").textContent = contacts.length;
-  document.getElementById("st-phones").textContent = contacts.filter(c => !!c.phone).length;
-  document.getElementById("st-links").textContent = contacts.filter(c => !!c.url).length;
+        const el = document.createElement('div');
+        el.className = `toast-enter px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-medium shadow-xl ${colorMap[type] || colorMap.info}`;
+        el.textContent = message;
+        container.appendChild(el);
 
-  const box = document.getElementById("base-list");
-  if (!contacts.length) {
-    box.innerHTML = `<div class="card hint" style="text-align:center">База пока пуста. Запустите «Авто-поиск» или вставьте текст во вкладке «Вставка текста».</div>`;
-    return;
-  }
+        setTimeout(() => {
+          if (el.parentNode) {
+            el.parentNode.removeChild(el);
+          }
+        }, 2600);
+      }
 
-  box.innerHTML = contacts.map(c => {
-    const digits = String(c.phone || "").replace(/\D/g, "");
-    return `
-      <div class="lead-card">
-        <div class="lead-top">
-          <div class="lead-name">${esc(c.name)}</div>
-        </div>
-        <div class="lead-meta">
-          ${c.phone ? `<span class="lead-phone">${esc(c.phone)}</span>` : ""}
-          ${c.url ? `<span>${esc(c.url)}</span>` : ""}
-        </div>
-        ${c.snippet ? `<div class="hint" style="margin-top:6px">${esc(c.snippet)}</div>` : ""}
-        <div class="lead-actions">
-          ${c.phone ? `<a class="btn btn-sm btn-green" href="tel:${escAttr(c.phone)}">Позвонить</a>` : ""}
-          ${digits ? `<a class="btn btn-sm btn-ghost" href="https://wa.me/${digits}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
-          ${digits ? `<a class="btn btn-sm btn-purple" href="viber://chat?number=%2B${digits}">Viber</a>` : ""}
-          ${c.url ? `<a class="btn btn-sm" href="${escAttr(c.url)}" target="_blank" rel="noopener">Открыть</a>` : ""}
-          <button class="btn btn-sm btn-red" onclick="removeContact('${c.id}')">Удалить</button>
-        </div>
-      </div>
-    `;
-  }).join("");
-}
+      // Копирование в буфер обмена с fallback для iFrame / мобильных браузеров
+      function copyToClipboard(text, successMsg = 'Скопировано в буфер обмена') {
+        if (!text) {
+          showToast('Нет текста для копирования', 'warn');
+          return;
+        }
 
-function downloadFile(filename, content, mime) {
-  const blob = new Blob([content], { type: mime });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.top = '-9999px';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          textarea.setSelectionRange(0, textarea.value.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(textarea);
 
-function exportJson() {
-  downloadFile("radar-contacts.json", JSON.stringify(contacts, null, 2), "application/json");
-  toast("JSON сохранён");
-}
+          if (ok) {
+            showToast(successMsg, 'success');
+            return;
+          }
+        } catch (err) {
+          // Пробуем стандартный API ниже
+        }
 
-function exportCsv() {
-  const header = ["name", "phone", "url", "snippet"];
-  const rows = contacts.map(r => header.map(k => `"${String(r[k] || "").replace(/"/g, '""')}"`).join(","));
-  downloadFile("radar-contacts.csv", [header.join(","), ...rows].join("
-"), "text/csv;charset=utf-8");
-  toast("CSV сохранён");
-}
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(
+            () => showToast(successMsg, 'success'),
+            () => showToast('Не удалось скопировать автоматически', 'warn')
+          );
+        } else {
+          showToast('Выделите текст вручную для копирования', 'warn');
+        }
+      }
 
-function esc(s) {
-  return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-}
-function escAttr(s) {
-  return esc(s);
-}
+      // Получение активных ключевых слов
+      function getActiveKeywords() {
+        return DEFAULT_KEYWORDS.filter((kw) => Boolean(state.keywords[kw]));
+      }
 
-loadContacts();
-updateCounters();
-renderKeywordCloud();
-buildAutoTasks();
-</script>
+      // Формирование поисковой строки с учётом региона и выбранных слов
+      function buildSearchQuery(customTerms = []) {
+        const active = getActiveKeywords();
+        const kwPart = active.length > 0 ? `(${active.join(' OR ')})` : 'мастер ремонт';
+        const regionObj = REGIONS[state.region] || REGIONS.moldova;
+        const regionPart =
+          state.region === 'all' || !regionObj.terms.length
+            ? ''
+            : `(${regionObj.terms.join(' OR ')})`;
+        const extraPart = customTerms.filter(Boolean).join(' ');
+
+        return [kwPart, regionPart, extraPart].filter(Boolean).join(' ').trim();
+      }
+
+      // Увеличение счётчика открытых/сформированных запросов
+      function incrementCounter(amount = 1) {
+        state.counter += amount;
+        safeSet(STORAGE_KEYS.COUNTER, state.counter);
+        renderCounter();
+      }
+
+      function renderCounter() {
+        const badge = document.getElementById('counterBadge');
+        if (badge) {
+          badge.textContent = `${state.counter} найдено`;
+        }
+      }
+
+      function renderBaseTabLabel() {
+        const btn = document.getElementById('baseTabBtn');
+        if (btn) {
+          btn.textContent = `База (${state.base.length})`;
+        }
+      }
+
+      // Переключение вкладок
+      function setActiveTab(tabName) {
+        state.activeTab = tabName;
+
+        const panels = {
+          auto: document.getElementById('panel-auto'),
+          paste: document.getElementById('panel-paste'),
+          base: document.getElementById('panel-base')
+        };
+
+        Object.keys(panels).forEach((key) => {
+          const panel = panels[key];
+          if (panel) {
+            panel.classList.toggle('hidden', key !== tabName);
+          }
+        });
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const isCurrent = btn.getAttribute('data-tab') === tabName;
+          if (isCurrent) {
+            btn.className =
+              'tab-btn py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold transition-colors bg-amber-500 text-slate-950 shadow-sm cursor-pointer';
+          } else {
+            btn.className =
+              'tab-btn py-2.5 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-semibold transition-colors bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700 cursor-pointer';
+          }
+        });
+
+        if (tabName === 'base') {
+          renderBaseList();
+        }
+      }
+
+      // Рендер ключевых слов
+      function renderKeywords() {
+        const container = document.getElementById('keywordsContainer');
+        const countLabel = document.getElementById('activeKeywordsCount');
+        if (!container) return;
+
+        const activeList = getActiveKeywords();
+        if (countLabel) {
+          countLabel.textContent = `Активно: ${activeList.length} из ${DEFAULT_KEYWORDS.length}`;
+        }
+
+        container.innerHTML = '';
+        DEFAULT_KEYWORDS.forEach((kw) => {
+          const isOn = Boolean(state.keywords[kw]);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = kw;
+          btn.setAttribute('aria-pressed', String(isOn));
+          btn.className = isOn
+            ? 'px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/50 hover:bg-amber-500/30 transition-colors cursor-pointer'
+            : 'px-3 py-1.5 rounded-full text-xs font-medium bg-slate-800/90 text-slate-400 border border-slate-700 hover:text-slate-200 transition-colors cursor-pointer';
+
+          btn.addEventListener('click', () => {
+            state.keywords[kw] = !state.keywords[kw];
+            safeSet(STORAGE_KEYS.KEYWORDS, state.keywords);
+            renderKeywords();
+          });
+
+          container.appendChild(btn);
+        });
+      }
+
+      // Безопасное открытие ссылки в новой вкладке без зависания мобильного браузера
+      function openSearchSafely(url, queryText, sourceTitle) {
+        state.lastQuery = queryText;
+        state.lastUrl = url;
+        incrementCounter(1);
+
+        const statusText = document.getElementById('statusText');
+        const directBox = document.getElementById('directLinkBox');
+        const directLink = document.getElementById('directSearchLink');
+
+        if (statusText) {
+          statusText.textContent = `Сформирован запрос (${sourceTitle}): ${queryText}`;
+        }
+        if (directLink) {
+          directLink.href = url;
+          directLink.textContent = `Открыть (${sourceTitle})`;
+        }
+        if (directBox) {
+          directBox.classList.remove('hidden');
+        }
+
+        try {
+          const win = window.open(url, '_blank', 'noopener,noreferrer');
+          if (!win) {
+            showToast('Ссылка готова ниже — нажмите её для перехода', 'info');
+          } else {
+            showToast(`Открыто: ${sourceTitle}`, 'success');
+          }
+        } catch (err) {
+          showToast('Нажмите прямую ссылку в блоке статуса', 'warn');
+        }
+      }
+
+      // Рендер карточек площадок
+      function renderPlatforms() {
+        const grid = document.getElementById('platformsGrid');
+        if (!grid) return;
+
+        grid.innerHTML = '';
+        PLATFORMS.forEach((platform) => {
+          const card = document.createElement('div');
+          card.className = 'sub-surface p-3.5 sm:p-4 flex flex-col justify-between gap-3';
+
+          const topRow = document.createElement('div');
+          topRow.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <h3 class="font-bold text-sm sm:text-base text-slate-50">${escapeHtml(platform.name)}</h3>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${platform.accentClass}">${escapeHtml(platform.badge)}</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">${escapeHtml(platform.description)}</p>
+          `;
+
+          const actionsRow = document.createElement('div');
+          actionsRow.className = 'flex items-center gap-2 pt-1';
+
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className =
+            'flex-1 py-2 px-3 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 transition-colors cursor-pointer';
+          openBtn.textContent = 'Открыть поиск';
+          openBtn.addEventListener('click', () => {
+            const q = buildSearchQuery();
+            const url = platform.buildUrl(q);
+            openSearchSafely(url, q, platform.name);
+          });
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className =
+            'py-2 px-3 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition-colors cursor-pointer';
+          copyBtn.textContent = 'Копировать запрос';
+          copyBtn.addEventListener('click', () => {
+            const q = buildSearchQuery();
+            incrementCounter(1);
+            copyToClipboard(q, `Запрос для ${platform.name} скопирован`);
+          });
+
+          actionsRow.appendChild(openBtn);
+          actionsRow.appendChild(copyBtn);
+
+          card.appendChild(topRow);
+          card.appendChild(actionsRow);
+          grid.appendChild(card);
+        });
+      }
+
+      // Экранирование HTML
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Разбор текста на вкладке "Вставка текста"
+      function analyzePastedText(rawText) {
+        const text = (rawText || '').trim();
+        if (!text) {
+          showToast('Введите или вставьте текст для разбора', 'warn');
+          return null;
+        }
+
+        const lower = text.toLowerCase();
+        const foundKeywords = DEFAULT_KEYWORDS.filter((kw) => lower.includes(kw.toLowerCase()));
+
+        // Поиск телефонов, email, @username и ссылок t.me
+        const phoneMatches = text.match(/(\+?\d[\d\s\-()]{6,}\d)/g) || [];
+        const contactMatches = text.match(/(@[a-zA-Z0-9_]{3,}|[\w.+-]+@[\w-]+\.[\w.-]+|https?:\/\/\S+)/g) || [];
+        const allContacts = Array.from(
+          new Set([...phoneMatches.map((s) => s.trim()), ...contactMatches.map((s) => s.trim())])
+        );
+
+        // Подсветка найденных слов без риска бесконечного цикла
+        let highlighted = escapeHtml(text);
+        const termsToHighlight = [...foundKeywords, ...allContacts]
+          .filter(Boolean)
+          .sort((a, b) => b.length - a.length);
+
+        termsToHighlight.forEach((term) => {
+          const escapedTerm = escapeRegExp(escapeHtml(term));
+          if (!escapedTerm) return;
+          const regex = new RegExp(`(${escapedTerm})`, 'gi');
+          highlighted = highlighted.replace(
+            regex,
+            '<mark class="bg-amber-500/25 text-amber-200 border border-amber-500/40 rounded px-1 py-0.5">$1</mark>'
+          );
+        });
+
+        const resultEl = document.getElementById('analysisResult');
+        const chipsEl = document.getElementById('foundKeywordsChips');
+        const contactsEl = document.getElementById('foundContactsList');
+        const boxEl = document.getElementById('highlightedTextBox');
+
+        if (resultEl) resultEl.classList.remove('hidden');
+
+        if (chipsEl) {
+          chipsEl.innerHTML = foundKeywords.length
+            ? foundKeywords
+                .map(
+                  (k) =>
+                    `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40">${escapeHtml(k)}</span>`
+                )
+                .join('')
+            : '<span class="text-xs text-slate-500">Ключевые слова из списка не найдены</span>';
+        }
+
+        if (contactsEl) {
+          contactsEl.innerHTML = allContacts.length
+            ? allContacts
+                .map(
+                  (c) =>
+                    `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">${escapeHtml(c)}</span>`
+                )
+                .join('')
+            : '<span class="text-xs text-slate-500">Контакты не обнаружены</span>';
+        }
+
+        if (boxEl) {
+          boxEl.innerHTML = highlighted;
+        }
+
+        return { text, foundKeywords, allContacts };
+      }
+
+      function escapeRegExp(str) {
+        return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+
+      // Работа с локальной базой
+      function addBaseItem(text, meta = '') {
+        const clean = (text || '').trim();
+        if (!clean) {
+          showToast('Введите текст записи перед добавлением', 'warn');
+          return;
+        }
+
+        const item = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          text: clean,
+          meta: meta || REGIONS[state.region]?.label || '',
+          createdAt: new Date().toLocaleString('ru-RU', {
+            day: '2-digit',
+            month: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+          })
+        };
+
+        state.base.unshift(item);
+        safeSet(STORAGE_KEYS.BASE, state.base);
+        renderBaseTabLabel();
+        renderBaseList();
+        showToast('Сохранено в базу', 'success');
+      }
+
+      function deleteBaseItem(id) {
+        state.base = state.base.filter((item) => item.id !== id);
+        safeSet(STORAGE_KEYS.BASE, state.base);
+        renderBaseTabLabel();
+        renderBaseList();
+        showToast('Запись удалена', 'info');
+      }
+
+      function renderBaseList() {
+        const container = document.getElementById('baseListContainer');
+        if (!container) return;
+
+        if (!state.base.length) {
+          container.innerHTML = `
+            <div class="sub-surface p-6 text-center text-sm text-slate-400">
+              База пока пуста. Добавьте запись вручную или сохраните разобранный текст из соседней вкладки.
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = '';
+        state.base.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'sub-surface p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+
+          const info = document.createElement('div');
+          info.className = 'min-w-0 flex-1';
+          info.innerHTML = `
+            <p class="text-xs sm:text-sm text-slate-100 break-words whitespace-pre-wrap">${escapeHtml(item.text)}</p>
+            <div class="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+              <span>${escapeHtml(item.createdAt || '')}</span>
+              ${item.meta ? `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">${escapeHtml(item.meta)}</span>` : ''}
+            </div>
+          `;
+
+          const btns = document.createElement('div');
+          btns.className = 'flex items-center gap-2 shrink-0';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className =
+            'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 cursor-pointer';
+          copyBtn.textContent = 'Копировать';
+          copyBtn.addEventListener('click', () => copyToClipboard(item.text, 'Запись скопирована'));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className =
+            'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-red-600/20 hover:bg-red-600/35 text-red-300 border border-red-500/40 cursor-pointer';
+          delBtn.textContent = 'Удалить';
+          delBtn.addEventListener('click', () => deleteBaseItem(item.id));
+
+          btns.appendChild(copyBtn);
+          btns.appendChild(delBtn);
+
+          row.appendChild(info);
+          row.appendChild(btns);
+          container.appendChild(row);
+        });
+      }
+
+      // Привязка обработчиков событий
+      function bindEvents() {
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const tab = btn.getAttribute('data-tab');
+            if (tab) setActiveTab(tab);
+          });
+        });
+
+        const regionSelect = document.getElementById('regionSelect');
+        if (regionSelect) {
+          regionSelect.value = state.region;
+          regionSelect.addEventListener('change', (e) => {
+            state.region = e.target.value;
+            safeSet(STORAGE_KEYS.REGION, state.region);
+            showToast(`Регион: ${REGIONS[state.region]?.label || state.region}`, 'info');
+          });
+        }
+
+        const launchBtn = document.getElementById('launchSearchBtn');
+        if (launchBtn) {
+          launchBtn.addEventListener('click', () => {
+            const q = buildSearchQuery();
+            const googlePlatform = PLATFORMS[0];
+            const url = googlePlatform.buildUrl(q);
+            openSearchSafely(url, q, 'Авто-поиск');
+          });
+        }
+
+        const copyLaunchedBtn = document.getElementById('copyLaunchedQueryBtn');
+        if (copyLaunchedBtn) {
+          copyLaunchedBtn.addEventListener('click', () => {
+            const q = state.lastQuery || buildSearchQuery();
+            copyToClipboard(q, 'Поисковый запрос скопирован');
+          });
+        }
+
+        const toggleKwSectionBtn = document.getElementById('toggleKeywordsSectionBtn');
+        if (toggleKwSectionBtn) {
+          toggleKwSectionBtn.addEventListener('click', () => {
+            state.keywordsOpen = !state.keywordsOpen;
+            const body = document.getElementById('keywordsCollapsible');
+            const chevron = document.getElementById('keywordsChevron');
+            if (body) body.classList.toggle('hidden', !state.keywordsOpen);
+            if (chevron) chevron.style.transform = state.keywordsOpen ? 'rotate(0deg)' : 'rotate(-90deg)';
+          });
+        }
+
+        const copyActiveKwBtn = document.getElementById('copyActiveKeywordsBtn');
+        if (copyActiveKwBtn) {
+          copyActiveKwBtn.addEventListener('click', () => {
+            const active = getActiveKeywords();
+            if (!active.length) {
+              showToast('Нет включённых ключевых слов', 'warn');
+              return;
+            }
+            copyToClipboard(active.join(', '), 'Активные ключевые слова скопированы');
+          });
+        }
+
+        const resetKwBtn = document.getElementById('resetKeywordsBtn');
+        if (resetKwBtn) {
+          resetKwBtn.addEventListener('click', () => {
+            DEFAULT_KEYWORDS.forEach((kw) => {
+              state.keywords[kw] = true;
+            });
+            safeSet(STORAGE_KEYS.KEYWORDS, state.keywords);
+            renderKeywords();
+            showToast('Все ключевые слова включены', 'success');
+          });
+        }
+
+        const analyzeBtn = document.getElementById('analyzeTextBtn');
+        if (analyzeBtn) {
+          analyzeBtn.addEventListener('click', () => {
+            const ta = document.getElementById('pasteTextarea');
+            analyzePastedText(ta ? ta.value : '');
+          });
+        }
+
+        const saveParsedBtn = document.getElementById('saveParsedToBaseBtn');
+        if (saveParsedBtn) {
+          saveParsedBtn.addEventListener('click', () => {
+            const ta = document.getElementById('pasteTextarea');
+            const parsed = analyzePastedText(ta ? ta.value : '');
+            if (!parsed) return;
+
+            const tags = [];
+            if (parsed.foundKeywords.length) tags.push(parsed.foundKeywords.join(', '));
+            if (parsed.allContacts.length) tags.push(parsed.allContacts.join(' | '));
+            addBaseItem(parsed.text, tags.join(' • ') || 'Из текста');
+          });
+        }
+
+        const clearPasteBtn = document.getElementById('clearPasteBtn');
+        if (clearPasteBtn) {
+          clearPasteBtn.addEventListener('click', () => {
+            const ta = document.getElementById('pasteTextarea');
+            const res = document.getElementById('analysisResult');
+            if (ta) ta.value = '';
+            if (res) res.classList.add('hidden');
+            showToast('Поле текста очищено', 'info');
+          });
+        }
+
+        const addManualBtn = document.getElementById('addManualBaseBtn');
+        const manualInput = document.getElementById('manualBaseInput');
+        if (addManualBtn && manualInput) {
+          addManualBtn.addEventListener('click', () => {
+            addBaseItem(manualInput.value, 'Ручная запись');
+            manualInput.value = '';
+          });
+          manualInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              addBaseItem(manualInput.value, 'Ручная запись');
+              manualInput.value = '';
+            }
+          });
+        }
+
+        const exportBaseBtn = document.getElementById('exportBaseBtn');
+        if (exportBaseBtn) {
+          exportBaseBtn.addEventListener('click', () => {
+            if (!state.base.length) {
+              showToast('База пуста', 'warn');
+              return;
+            }
+            const formatted = state.base
+              .map((item, idx) => `${idx + 1}. ${item.text}${item.meta ? ` [${item.meta}]` : ''}`)
+              .join('\n\n');
+            copyToClipboard(formatted, 'Вся база скопирована в буфер');
+          });
+        }
+
+        const clearBaseBtn = document.getElementById('clearBaseBtn');
+        if (clearBaseBtn) {
+          clearBaseBtn.addEventListener('click', () => {
+            if (!state.base.length) {
+              showToast('База уже пуста', 'info');
+              return;
+            }
+            state.base = [];
+            safeSet(STORAGE_KEYS.BASE, state.base);
+            renderBaseTabLabel();
+            renderBaseList();
+            showToast('База очищена', 'info');
+          });
+        }
+      }
+
+      // Инициализация приложения
+      function init() {
+        renderCounter();
+        renderBaseTabLabel();
+        renderKeywords();
+        renderPlatforms();
+        renderBaseList();
+        bindEvents();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
 </body>
 </html>
+```
