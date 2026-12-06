@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Радар Мастеров — Поиск строителей и отделочников</title>
+<style>
+:root {
+  --bg: #0b1120;
+  --panel: #111827;
+  --panel-2: #1e293b;
+  --panel-3: #0f172a;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #f59e0b;
+  --accent-2: #2563eb;
+  --green: #16a34a;
+  --red: #dc2626;
+  --purple: #7c3aed;
+  --border: #334155;
+  --radius: 14px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  padding-bottom: 84px;
+}
+button, select, textarea { font-family: inherit; font-size: 14px; }
+button { cursor: pointer; border: none; }
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(17, 24, 39, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+header h1 { margin: 0; font-size: 16px; font-weight: 800; }
+.badge {
+  background: rgba(245, 158, 11, 0.16);
+  color: var(--accent);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+nav.tabs {
+  position: sticky;
+  top: 53px;
+  z-index: 39;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+nav.tabs button {
+  background: var(--panel-2);
+  color: var(--muted);
+  padding: 9px 6px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 13px;
+}
+nav.tabs button.active {
+  background: var(--accent);
+  color: #111827;
+}
+
+main { max-width: 900px; margin: 0 auto; padding: 12px; }
+.tab { display: none; }
+.tab.active { display: block; }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.card h2 { margin: 0 0 8px; font-size: 15px; font-weight: 800; color: var(--accent); }
+.hint { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 14px;
+  border-radius: 11px;
+  font-weight: 800;
+  font-size: 13.5px;
+  background: var(--accent-2);
+  color: #fff;
+  text-decoration: none;
+}
+.btn-mega {
+  width: 100%;
+  padding: 15px 16px;
+  font-size: 15.5px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #111827;
+}
+.btn-green { background: var(--green); color: #fff; }
+.btn-red { background: var(--red); color: #fff; }
+.btn-purple { background: var(--purple); color: #fff; }
+.btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+.btn-sm { padding: 8px 11px; font-size: 12.5px; border-radius: 9px; }
+
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+@media (max-width: 640px) { .grid-3 { grid-template-columns: 1fr; } }
+
+select, textarea {
+  width: 100%;
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+textarea { min-height: 120px; resize: vertical; }
+
+.kw-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.kw-pill {
+  background: var(--panel-3);
+  border: 1px solid var(--border);
+  color: #cbd5e1;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.task-item {
+  background: var(--panel-3);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 11px 12px;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.task-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.task-title { font-weight: 800; font-size: 13.5px; color: #fff; }
+.task-status { font-size: 11.5px; font-weight: 700; color: var(--accent); }
+.task-q {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  color: #93c5fd;
+  word-break: break-word;
+}
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.stat {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px;
+  text-align: center;
+}
+.stat .n { font-size: 22px; font-weight: 900; color: var(--accent); }
+.stat .t { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+
+.lead-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 9px;
+}
+.lead-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.lead-name { font-weight: 800; font-size: 14.5px; }
+.lead-meta { font-size: 12px; color: var(--muted); margin-top: 5px; display: flex; flex-wrap: wrap; gap: 8px; }
+.lead-phone { color: #4ade80; font-weight: 800; }
+.lead-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+#toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(90px);
+  background: var(--green);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 13px;
+  transition: transform 0.25s ease;
+  z-index: 100;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+#toast.err { background: var(--red); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏗️ Радар Мастеров</h1>
+  <span class="badge" id="hdr-count">0 найдено</span>
+</header>
+
+<nav class="tabs">
+  <button class="active" data-tab="auto">🚀 Авто-поиск</button>
+  <button data-tab="grab">📥 Вставка текста</button>
+  <button data-tab="base">📋 База (<span id="nav-count">0</span>)</button>
+</nav>
+
+<main>
+  <section id="tab-auto" class="tab active">
+    <div class="card">
+      <h2>Поиск строителей и отделочников в 1 нажатие</h2>
+      <div class="hint" style="margin-bottom:10px">
+        Ключевые слова по строительно-отделочным работам уже настроены. Выберите регион и нажмите кнопку запуска.
+      </div>
+
+      <div style="margin-bottom:10px">
+        <select id="region-preset" onchange="buildAutoTasks()">
+          <option value="MD">🇲🇩 Молдова (RU + RO)</option>
+          <option value="RO">🇷🇴 Румыния (RO)</option>
+          <option value="RU">🇷🇺 Россия (RU)</option>
+          <option value="UA">🇺🇦 Украина (RU / UA)</option>
+          <option value="ALL">🌍 Все регионы</option>
+        </select>
+      </div>
+
+      <button class="btn btn-mega" onclick="runOneClickSearch()">🚀 ЗАПУСТИТЬ АВТО-ПОИСК</button>
+      <div id="auto-progress" class="hint" style="margin-top:9px">Готово к запуску.</div>
+    </div>
+
+    <div class="card">
+      <h2>Автоматические ключевые слова</h2>
+      <div class="kw-cloud" id="kw-cloud"></div>
+    </div>
+
+    <div class="card">
+      <h2>Запросы по площадкам</h2>
+      <div id="tasks-list"></div>
+    </div>
+  </section>
+
+  <section id="tab-grab" class="tab">
+    <div class="card">
+      <h2>Извлечение контактов из скопированного текста</h2>
+      <div class="hint" style="margin-bottom:8px">
+        Вставьте скопированный текст объявлений или постов — телефоны и ссылки добавятся в базу без дублей.
+      </div>
+      <textarea id="paste-area" placeholder="Вставьте сюда скопированный текст..."></textarea>
+      <button class="btn btn-green" style="width:100%;margin-top:10px" onclick="extractContacts()">⚡ Добавить контакты в базу</button>
+    </div>
+  </section>
+
+  <section id="tab-base" class="tab">
+    <div class="stats">
+      <div class="stat"><div class="n" id="st-total">0</div><div class="t">Всего</div></div>
+      <div class="stat"><div class="n" id="st-phones">0</div><div class="t">С телефоном</div></div>
+      <div class="stat"><div class="n" id="st-links">0</div><div class="t">Со ссылкой</div></div>
+    </div>
+
+    <div class="card">
+      <div class="grid-3">
+        <button class="btn btn-ghost btn-sm" onclick="exportCsv()">💾 Скачать CSV</button>
+        <button class="btn btn-ghost btn-sm" onclick="exportJson()">📦 Скачать JSON</button>
+        <button class="btn btn-red btn-sm" onclick="clearBase()">🗑️ Очистить</button>
+      </div>
+    </div>
+
+    <div id="base-list"></div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+const STORAGE_KEY = "gh_radar_master_v1";
+
+const AUTO_KEYWORDS = [
+  "ремонт квартир под ключ",
+  "строительная бригада",
+  "отделочные работы",
+  "плиточник укладка плитки",
+  "штукатурка шпаклевка маляр",
+  "электрик электромонтаж",
+  "сантехник сантехника",
+  "гипсокартон натяжные потолки",
+  "стяжка пола ламинат паркет",
+  "renovare apartament meșter",
+  "echipă construcții finisaje",
+  "montaj gresie faianță zugrav"
+];
+
+const REGION_CONFIG = {
+  MD: { label: "Молдова", sites: ["999.md", "makler.md", "forum.md"], queryTail: '("Молдова" OR "Moldova" OR "Кишинёв" OR "Chișinău")' },
+  RO: { label: "Румыния", sites: ["olx.ro", "publi24.ro", "lajumate.ro"], queryTail: '("România" OR "București" OR "Iași" OR "Cluj")' },
+  RU: { label: "Россия", sites: ["avito.ru", "profi.ru", "forumhouse.ru"], queryTail: '("ремонт" OR "строительство")' },
+  UA: { label: "Украина", sites: ["olx.ua", "kabanchik.ua", "stroimdom.com.ua"], queryTail: '("Украина" OR "Киев" OR "Одесса")' },
+  ALL: { label: "Все регионы", sites: ["999.md", "olx.ro", "avito.ru", "olx.ua"], queryTail: "" }
+};
+
+let autoTasks = [];
+let contacts = [];
+
+function toast(msg, isErr = false) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = isErr ? "show err" : "show";
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.className = ""; }, 2300);
+}
+
+function loadContacts() {
+  try {
+    contacts = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if (!Array.isArray(contacts)) contacts = [];
+  } catch { contacts = []; }
+}
+
+function saveContacts() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(contacts));
+  updateCounters();
+}
+
+function updateCounters() {
+  document.getElementById("hdr-count").textContent = `${contacts.length} найдено`;
+  document.getElementById("nav-count").textContent = contacts.length;
+}
+
+document.querySelectorAll("nav.tabs button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+    if (btn.dataset.tab === "base") renderBase();
+  });
+});
+
+function renderKeywordCloud() {
+  document.getElementById("kw-cloud").innerHTML = AUTO_KEYWORDS.map(k => `<span class="kw-pill">${esc(k)}</span>`).join("");
+}
+
+function buildAutoTasks() {
+  const regKey = document.getElementById("region-preset").value;
+  const reg = REGION_CONFIG[regKey];
+  const tail = reg.queryTail ? ` ${reg.queryTail}` : "";
+
+  const kwPack1 = '("ремонт квартир" OR "строительная бригада" OR "отделочные работы" OR "renovare" OR "finisaje")';
+  const kwPack2 = '("плиточник" OR "штукатур" OR "маляр" OR "электрик" OR "сантехник" OR "gresie" OR "zugrav")';
+  const sitesClause = reg.sites.map(d => `site:${d}`).join(" OR ");
+
+  autoTasks = [
+    {
+      id: "fb",
+      title: `Facebook — группы строителей и мастеров (${reg.label})`,
+      q: `(site:facebook.com/groups OR site:facebook.com) ${kwPack1}${tail}`,
+      done: false
+    },
+    {
+      id: "viber",
+      title: `Viber — чаты и группы по ремонту (${reg.label})`,
+      q: `(site:invite.viber.com OR site:viber.com OR "viber") ${kwPack1}${tail}`,
+      done: false
+    },
+    {
+      id: "tg",
+      title: `Telegram — строительные чаты и каналы (${reg.label})`,
+      q: `(site:t.me OR site:telegram.me) ${kwPack1}${tail}`,
+      done: false
+    },
+    {
+      id: "forums",
+      title: `Форумы и обсуждения отделки (${reg.label})`,
+      q: `${kwPack2} (форум OR forum)${tail}`,
+      done: false
+    },
+    {
+      id: "boards",
+      title: `Доски объявлений и порталы (${reg.label})`,
+      q: `(${sitesClause}) ${kwPack2}`,
+      done: false
+    },
+    {
+      id: "direct",
+      title: `Прямые контакты и телефоны мастеров (${reg.label})`,
+      q: `${kwPack2} ("телефон" OR "контакты" OR "contact")${tail}`,
+      done: false
+    }
+  ];
+
+  renderTasks();
+}
+
+function renderTasks() {
+  const box = document.getElementById("tasks-list");
+  box.innerHTML = autoTasks.map((t, idx) => {
+    const searchUrl = "https://www.google.com/search?q=" + encodeURIComponent(t.q);
+    return `
+      <div class="task-item">
+        <div class="task-head">
+          <div class="task-title">${esc(t.title)}</div>
+          <div class="task-status">${t.done ? "✓ Запущено" : "Готово"}</div>
+        </div>
+        <div class="task-q">${esc(t.q)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn btn-sm btn-gold" href="${searchUrl}" target="_blank" rel="noopener" onclick="markDone(${idx})">Открыть поиск</a>
+          <button class="btn btn-sm btn-ghost" onclick="copyQuery(${idx})">Копировать запрос</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function markDone(idx) {
+  if (!autoTasks[idx]) return;
+  autoTasks[idx].done = true;
+  renderTasks();
+}
+
+function copyQuery(idx) {
+  if (!autoTasks[idx]) return;
+  navigator.clipboard?.writeText(autoTasks[idx].q);
+  toast("Запрос скопирован");
+}
+
+function runOneClickSearch() {
+  if (!autoTasks.length) buildAutoTasks();
+  let opened = 0;
+  for (let i = 0; i < Math.min(3, autoTasks.length); i++) {
+    const url = "https://www.google.com/search?q=" + encodeURIComponent(autoTasks[i].q);
+    const win = window.open(url, "_blank", "noopener");
+    if (win) {
+      autoTasks[i].done = true;
+      opened++;
+    }
+  }
+  renderTasks();
+  const prog = document.getElementById("auto-progress");
+  if (opened > 0) {
+    prog.textContent = `Запущено вкладок: ${opened} из ${autoTasks.length}. Остальные можно открыть кнопками ниже.`;
+    toast(`Запущено вкладок: ${opened}`);
+  } else {
+    prog.textContent = "Браузер заблокировал всплывающие окна — нажмите «Открыть поиск» на карточке ниже.";
+    toast("Нажмите «Открыть поиск» на карточке", true);
+  }
+}
+
+function extractContacts() {
+  const raw = document.getElementById("paste-area").value.trim();
+  if (!raw) {
+    toast("Вставьте текст для разбора", true);
+    return;
+  }
+
+  const blocks = raw.split(/
+{2,}/).map(b => b.trim()).filter(Boolean);
+  const phoneRe = /(?:\+?\d[\d\s().\-]{7,15}\d)/g;
+  const urlRe = /https?:\/\/[^\s"'<>]+/gi;
+  const seenDigits = new Set(contacts.map(c => String(c.phone || "").replace(/\D/g, "")).filter(Boolean));
+
+  let added = 0;
+  blocks.forEach(block => {
+    const phones = (block.match(phoneRe) || [])
+      .map(p => p.trim())
+      .filter(p => {
+        const d = p.replace(/\D/g, "");
+        return d.length >= 8 && d.length <= 15;
+      });
+    const urls = block.match(urlRe) || [];
+    const firstLine = (block.split("
+").map(l => l.trim()).find(Boolean) || "Строительный контакт").slice(0, 95);
+
+    if (phones.length) {
+      phones.forEach(ph => {
+        const d = ph.replace(/\D/g, "");
+        if (seenDigits.has(d)) return;
+        seenDigits.add(d);
+        contacts.unshift({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          name: firstLine,
+          phone: ph,
+          url: urls[0] || "",
+          snippet: block.slice(0, 240)
+        });
+        added++;
+      });
+    } else if (urls.length) {
+      contacts.unshift({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        name: firstLine,
+        phone: "",
+        url: urls[0],
+        snippet: block.slice(0, 240)
+      });
+      added++;
+    }
+  });
+
+  if (!added) {
+    toast("Телефоны или ссылки не найдены", true);
+    return;
+  }
+
+  saveContacts();
+  document.getElementById("paste-area").value = "";
+  toast(`Добавлено контактов: ${added}`);
+}
+
+function removeContact(id) {
+  contacts = contacts.filter(c => c.id !== id);
+  saveContacts();
+  renderBase();
+  toast("Удалено");
+}
+
+function clearBase() {
+  if (!contacts.length) return;
+  contacts = [];
+  saveContacts();
+  renderBase();
+  toast("База очищена");
+}
+
+function renderBase() {
+  document.getElementById("st-total").textContent = contacts.length;
+  document.getElementById("st-phones").textContent = contacts.filter(c => !!c.phone).length;
+  document.getElementById("st-links").textContent = contacts.filter(c => !!c.url).length;
+
+  const box = document.getElementById("base-list");
+  if (!contacts.length) {
+    box.innerHTML = `<div class="card hint" style="text-align:center">База пока пуста. Запустите «Авто-поиск» или вставьте текст во вкладке «Вставка текста».</div>`;
+    return;
+  }
+
+  box.innerHTML = contacts.map(c => {
+    const digits = String(c.phone || "").replace(/\D/g, "");
+    return `
+      <div class="lead-card">
+        <div class="lead-top">
+          <div class="lead-name">${esc(c.name)}</div>
+        </div>
+        <div class="lead-meta">
+          ${c.phone ? `<span class="lead-phone">${esc(c.phone)}</span>` : ""}
+          ${c.url ? `<span>${esc(c.url)}</span>` : ""}
+        </div>
+        ${c.snippet ? `<div class="hint" style="margin-top:6px">${esc(c.snippet)}</div>` : ""}
+        <div class="lead-actions">
+          ${c.phone ? `<a class="btn btn-sm btn-green" href="tel:${escAttr(c.phone)}">Позвонить</a>` : ""}
+          ${digits ? `<a class="btn btn-sm btn-ghost" href="https://wa.me/${digits}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
+          ${digits ? `<a class="btn btn-sm btn-purple" href="viber://chat?number=%2B${digits}">Viber</a>` : ""}
+          ${c.url ? `<a class="btn btn-sm" href="${escAttr(c.url)}" target="_blank" rel="noopener">Открыть</a>` : ""}
+          <button class="btn btn-sm btn-red" onclick="removeContact('${c.id}')">Удалить</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function downloadFile(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function exportJson() {
+  downloadFile("radar-contacts.json", JSON.stringify(contacts, null, 2), "application/json");
+  toast("JSON сохранён");
+}
+
+function exportCsv() {
+  const header = ["name", "phone", "url", "snippet"];
+  const rows = contacts.map(r => header.map(k => `"${String(r[k] || "").replace(/"/g, '""')}"`).join(","));
+  downloadFile("radar-contacts.csv", [header.join(","), ...rows].join("
+"), "text/csv;charset=utf-8");
+  toast("CSV сохранён");
+}
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+function escAttr(s) {
+  return esc(s);
+}
+
+loadContacts();
+updateCounters();
+renderKeywordCloud();
+buildAutoTasks();
+</script>
+</body>
+</html>
